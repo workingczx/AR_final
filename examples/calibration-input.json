@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "units": "metres",
+  "synthetic": true,
+  "provenance": "Entirely synthetic software example. Landmark locations, tracker poses, scope dimensions, orientation and FOV are placeholders, not measured P002 phantom or device data.",
+  "landmarks": {
+    "fit": [
+      {"id": "demo-fit-origin", "model": [0, 0, 0], "world": [0, 1.2, 0.65]},
+      {"id": "demo-fit-x", "model": [0.03, 0, 0], "world": [0.03, 1.2, 0.65]},
+      {"id": "demo-fit-y", "model": [0, 0.03, 0], "world": [0, 1.23, 0.65]},
+      {"id": "demo-fit-z", "model": [0, 0, 0.03], "world": [0, 1.2, 0.68]}
+    ],
+    "check": [
+      {"id": "demo-check-a", "model": [0.01, 0.01, 0.02], "world": [0.011, 1.21, 0.67]},
+      {"id": "demo-check-b", "model": [-0.01, 0.02, 0.01], "world": [-0.01, 1.2215, 0.66]}
+    ]
+  },
+  "pivotPoses": [
+    {"position": [0.99, 2.02, 2.85], "rotationXyzw": [0, 0, 0, 1]},
+    {"position": [0.99, 2.15, 3.02], "rotationXyzw": [0.7071067811865476, 0, 0, 0.7071067811865476]},
+    {"position": [0.85, 2.02, 3.01], "rotationXyzw": [0, 0.7071067811865476, 0, 0.7071067811865476]},
+    {"position": [0.98, 1.99, 2.85], "rotationXyzw": [0, 0, 0.7071067811865476, 0.7071067811865476]}
+  ],
+  "tipRotationXyzw": [0, 0, 0, 1],
+  "scope": {
+    "shaftLengthM": 0.014,
+    "radiusM": 0.0008,
+    "cameraOffsetM": 0.0005,
+    "horizontalFovDeg": 70
+  }
+}
