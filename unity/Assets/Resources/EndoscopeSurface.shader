@@ -7,6 +7,9 @@ Shader "Endoscope/Surface"
         _Tip ("Tip", Vector) = (0,0,0,0)
         _WindowRadius ("Window radius", Float) = .012
         _WindowOpacity ("Window opacity", Range(0,1)) = .22
+        _WindowEnabled ("Anatomy window enabled", Float) = 1
+        _InternalSeeThrough ("Internal see-through enabled", Float) = 0
+        _PhysicalPortal ("Physical cutaway portal", Float) = 0
         _Mode ("Mode", Float) = 0
         _DepthWrite ("Depth write", Float) = 0
         _DepthTest ("Depth test", Float) = 4
@@ -27,7 +30,7 @@ Shader "Endoscope/Surface"
             #include "UnityCG.cginc"
             sampler2D _MainTex;
             float4 _Color, _Tip;
-            float _WindowRadius, _WindowOpacity, _Mode;
+            float _WindowRadius, _WindowOpacity, _Mode, _WindowEnabled, _InternalSeeThrough, _PhysicalPortal;
             struct Input { float4 vertex : POSITION; float3 normal : NORMAL;
                 float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Output { float4 clip : SV_POSITION; float3 world : TEXCOORD0;
@@ -48,23 +51,38 @@ Shader "Endoscope/Surface"
             float4 frag(Output input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                if (_Mode > 3.5) return tex2D(_MainTex, input.uv);
+                if (_Mode > 4.5) return float4(_Color.rgb,1); // Opaque backing masks physical passthrough.
+                if (_Mode > 3.5) return tex2D(_MainTex,input.uv);
                 if (_Mode > 2.5) return _Color;
+                if (_PhysicalPortal > .5)
+                {
+                    // Each eye uses its own view ray. Keep only the back half of the real
+                    // patient mesh inside the aperture; never substitute a generic cavity.
+                    float3 ray = normalize(input.world - _WorldSpaceCameraPos.xyz);
+                    float3 offset = _WorldSpaceCameraPos.xyz - _Tip.xyz;
+                    float centerDepth = -dot(offset,ray);
+                    float halfChordSquared = centerDepth*centerDepth - dot(offset,offset) + _WindowRadius*_WindowRadius;
+                    clip(halfChordSquared);
+                    float depth = dot(input.world - _WorldSpaceCameraPos.xyz,ray);
+                    clip(depth-centerDepth);
+                    clip(centerDepth + sqrt(max(0,halfChordSquared)) - depth);
+                }
                 float distanceToWindow = length(input.world - _Tip.xyz);
-                float weight = saturate((_WindowRadius - distanceToWindow) / .002);
+                float weight = saturate((_WindowRadius - distanceToWindow) / .002) * _WindowEnabled;
                 if (_Mode > .5 && _Mode < 1.5)
                 {
                     clip(weight - .001);
-                    return float4(_Color.rgb, _Color.a * weight);
+                    return float4(_Color.rgb,_Color.a * weight);
                 }
                 float3 direction = _WorldSpaceCameraPos.xyz - input.world;
-                float diffuse = abs(dot(normalize(input.normal), normalize(direction)));
+                float diffuse = abs(dot(normalize(input.normal),normalize(direction)));
                 if (_Mode > 1.5)
                 {
                     float radius = length(direction) / .012;
-                    return float4(_Color.rgb * (.15 + .85 * diffuse / (1 + radius*radius)), 1);
+                    return float4(_Color.rgb * (.15 + .85 * diffuse / (1 + radius*radius)),lerp(1,.18,_InternalSeeThrough));
                 }
-                return float4(_Color.rgb * (.42 + .58 * diffuse), lerp(.9, _WindowOpacity, weight));
+                float alpha = _PhysicalPortal > .5 ? 1 : lerp(.9,_WindowOpacity,weight);
+                return float4(_Color.rgb * (.42 + .58 * diffuse),alpha);
             }
             ENDCG
         }

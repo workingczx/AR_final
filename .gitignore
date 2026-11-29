@@ -1,0 +1,65 @@
+# Local generated artifacts and measurements
+/generated/
+/local-output/
+/print-output/
+/calibration-local/
+physical-calibration.json
+calibration-report.json
+*.report.json
+
+# Raw datasets belong outside source control; tracked demo assets remain tracked.
+/datasets/
+/data/
+/raw/
+/raw-data/
+NasalSeg.zip
+*.nrrd
+*.nhdr
+*.dcm
+*.nii
+*.nii.gz
+*.mha
+*.mhd
+
+# Python environments and caches
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Unity regenerates these; existing tracked baseline builds are unaffected.
+/unity/[Ll]ibrary/
+/unity/[Tt]emp/
+/unity/[Oo]bj/
+/unity/[Ll]ogs/
+/unity/[Uu]serSettings/
+/unity/[Bb]uild/
+/unity/[Bb]uilds/
+/unity/MemoryCaptures/
+/unity/Recordings/
+/builds/
+/unity/*.csproj
+/unity/*.sln
+.vs/
+.idea/
+
+# Local editor and operating system files
+.DS_Store
+Thumbs.db
+*.log
+
+# Generated synthetic packages and local secrets
+/demo_output/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.keystore

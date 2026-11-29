@@ -46,6 +46,9 @@ public sealed class PatientGeometry
 
         readonly Node[] nodes;
         readonly Vector3[] triangleVertices;
+        static readonly Vector3[] ClassificationRays = {
+            new Vector3(1,.371f,.127f), new Vector3(.193f,1,.419f), new Vector3(.277f,.153f,1)
+        };
 
         public SurfaceTree(BinaryReader reader)
         {
@@ -66,6 +69,58 @@ public sealed class PatientGeometry
         public bool IsClear(Vector3 point, float distance) =>
             !WithinDistance(0, point, distance * distance);
 
+        // Odd/even ray crossings classify arbitrary physical observations. Simulation alone
+        // can rely on its continuous sweep from a certified interior seed; tracking cannot.
+        public bool ContainsPoint(Vector3 point)
+        {
+            foreach (Vector3 direction in ClassificationRays)
+            {
+                int crossings = RayCrossings(0,point,direction);
+                if (crossings >= 0) return (crossings & 1) == 1;
+            }
+            return false; // Ambiguous surface/edge hit: conservatively warn.
+        }
+
+        int RayCrossings(int index, Vector3 origin, Vector3 direction)
+        {
+            Node node = nodes[index];
+            float near = 0, far = float.PositiveInfinity;
+            for (int axis = 0; axis < 3; axis++)
+            {
+                float a = (node.Lower[axis]-origin[axis])/direction[axis];
+                float b = (node.Upper[axis]-origin[axis])/direction[axis];
+                near = Mathf.Max(near,Mathf.Min(a,b));
+                far = Mathf.Min(far,Mathf.Max(a,b));
+            }
+            if (far < near) return 0;
+            if (node.Count == 0)
+            {
+                int left = RayCrossings(node.Left,origin,direction);
+                int right = RayCrossings(node.Right,origin,direction);
+                return left < 0 || right < 0 ? -1 : left + right;
+            }
+            int crossings = 0;
+            for (int i = 3*node.Start; i < 3*(node.Start+node.Count); i += 3)
+            {
+                Vector3 a = triangleVertices[i];
+                Vector3 edge1 = triangleVertices[i+1]-a, edge2 = triangleVertices[i+2]-a;
+                Vector3 p = Vector3.Cross(direction,edge2);
+                float determinant = Vector3.Dot(edge1,p);
+                if (Mathf.Abs(determinant) < 1e-12f) continue;
+                float inverse = 1/determinant;
+                Vector3 offset = origin-a;
+                float u = Vector3.Dot(offset,p)*inverse;
+                Vector3 q = Vector3.Cross(offset,edge1);
+                float v = Vector3.Dot(direction,q)*inverse;
+                float distance = Vector3.Dot(edge2,q)*inverse;
+                const float edgeTolerance = .00001f;
+                if (u < -edgeTolerance || v < -edgeTolerance || u+v > 1+edgeTolerance || distance < -1e-7f) continue;
+                // Retry another ray rather than double count a shared triangle edge.
+                if (u <= edgeTolerance || v <= edgeTolerance || u+v >= 1-edgeTolerance || distance <= 1e-7f) return -1;
+                crossings++;
+            }
+            return crossings;
+        }
         bool WithinDistance(int index, Vector3 point, float squaredDistance)
         {
             var node = nodes[index];

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "units": "metres",
+  "synthetic": true,
+  "patientToWorld": {
+    "position": [
+      -8.673617379884035e-19,
+      1.2,
+      0.6500000000000001
+    ],
+    "rotationXyzw": [
+      -1.0573211963622883e-16,
+      1.516592855504361e-16,
+      -3.204937810639271e-17,
+      1.0
+    ]
+  },
+  "trackerToTip": {
+    "position": [
+      0.010000000000000776,
+      -0.020000000000001628,
+      0.14999999999999683
+    ],
+    "rotationXyzw": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "scope": {
+    "shaftLengthM": 0.014,
+    "radiusM": 0.0008,
+    "cameraOffsetM": 0.0005,
+    "horizontalFovDeg": 70.0
+  },
+  "provenance": "Entirely synthetic software example. Landmark locations, tracker poses, scope dimensions, orientation and FOV are placeholders, not measured P002 phantom or device data."
+}

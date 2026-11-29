@@ -18,6 +18,19 @@ using UnityEngine.XR.OpenXR.Features.MetaQuestSupport;
 public static class EndoscopeBuild
 {
     const string ScenePath = "Assets/Endoscope.unity";
+    // XR Management 4.5 exposes k_SettingsKey; newer releases expose settingsKey.
+    // Read the package-owned value so both installed editor/package versions compile.
+    static string XRSettingsKey
+    {
+        get
+        {
+            var type = typeof(XRGeneralSettings);
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
+            object key = type.GetProperty("settingsKey",flags)?.GetValue(null) ??
+                type.GetField("settingsKey",flags)?.GetValue(null) ?? type.GetField("k_SettingsKey",flags)?.GetValue(null);
+            return key as string ?? throw new InvalidOperationException("XR Management settings key unavailable.");
+        }
+    }
 
     [MenuItem("Endoscope/Prepare project")]
     public static void Prepare()
@@ -42,12 +55,12 @@ public static class EndoscopeBuild
         PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel34;
 
         const BuildTargetGroup target = BuildTargetGroup.Android;
-        if (!EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.settingsKey,
+        if (!EditorBuildSettings.TryGetConfigObject(XRSettingsKey,
                 out XRGeneralSettingsPerBuildTarget settings))
         {
             settings = ScriptableObject.CreateInstance<XRGeneralSettingsPerBuildTarget>();
             AssetDatabase.CreateAsset(settings, "Assets/XRSettings.asset");
-            EditorBuildSettings.AddConfigObject(XRGeneralSettings.settingsKey, settings, true);
+            EditorBuildSettings.AddConfigObject(XRSettingsKey, settings, true);
         }
         if (!settings.HasSettingsForBuildTarget(target)) settings.CreateDefaultSettingsForBuildTarget(target);
         if (!settings.HasManagerSettingsForBuildTarget(target)) settings.CreateDefaultManagerSettingsForBuildTarget(target);
@@ -79,6 +92,8 @@ public static class EndoscopeBuild
     public static void Validate()
     {
         var geometry = new PatientGeometry(Resources.Load<TextAsset>("P002").bytes);
+        foreach (var wall in geometry.Walls)
+            Assert(wall.ContainsPoint(Vector3.zero), "P002 certified entry must classify inside its permitted-space mesh");
         var motion = new ScopeMotion(geometry);
         for (int i = 0; i < 28; i++)
             Assert(motion.Input(Vector2.up, false, .1f), $"Unexpected block on insertion {i + 1}");
@@ -105,6 +120,7 @@ public static class EndoscopeBuild
     {
         Prepare();
         Validate();
+        EndoscopePhysicalValidation.RunAll();
     }
 
     [MenuItem("Endoscope/Build Quest 3 APK")]
@@ -121,6 +137,12 @@ public static class EndoscopeBuild
         Build(BuildTarget.StandaloneOSX, "Builds/VirtualEndoscope.app");
     }
 
+    [MenuItem("Endoscope/Build Windows app")]
+    public static void BuildWindows()
+    {
+        PrepareAndValidate();
+        Build(BuildTarget.StandaloneWindows64, "Builds/Windows/VirtualEndoscope.exe");
+    }
     static void Build(BuildTarget target, string path)
     {
         Directory.CreateDirectory("Builds");
