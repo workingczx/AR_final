@@ -1,0 +1,114 @@
+{
+  "destination": "workingczx/AR_final",
+  "base_commit": "2b84bbe7306cf66277519ea45aba581bbd21d9eb",
+  "new_model_assets_added": [],
+  "assets": [
+    {
+      "path": "builds/VirtualEndoscope-Quest.apk",
+      "bytes": 33904118,
+      "git_blob_sha": "93395204e580fd9fb4bb2f98a5e5a2dec47617c3",
+      "already_in_destination_base": true,
+      "classification": "inherited historical build; not a tested release of this integration",
+      "attribution": null
+    },
+    {
+      "path": "builds/VirtualEndoscope-macOS.zip",
+      "bytes": 29249288,
+      "git_blob_sha": "a41f4e54b9462805cb89252fa54e73ecfc7a807b",
+      "already_in_destination_base": true,
+      "classification": "inherited historical build; not a tested release of this integration",
+      "attribution": null
+    },
+    {
+      "path": "python-demo/assets-p002/baseline.ply",
+      "bytes": 1401395,
+      "git_blob_sha": "1eaaaaa54959d8452b153e7ac10c2b7abc60672e",
+      "already_in_destination_base": true,
+      "classification": "inherited public NasalSeg P002 derivative; no raw CT added",
+      "attribution": {
+        "source": "NasalSeg v2, Yichi Zhang et al.",
+        "url": "https://zenodo.org/records/13893419",
+        "license": "CC BY 4.0",
+        "transformation_notes": "See python-demo/assets-p002/manifest.json; controlled synthetic modification is not an observed surgical result."
+      }
+    },
+    {
+      "path": "python-demo/assets-p002/collision-baseline.ply",
+      "bytes": 1450106,
+      "git_blob_sha": "59819f830171392d7c7078b67308780059980b26",
+      "already_in_destination_base": true,
+      "classification": "inherited public NasalSeg P002 derivative; no raw CT added",
+      "attribution": {
+        "source": "NasalSeg v2, Yichi Zhang et al.",
+        "url": "https://zenodo.org/records/13893419",
+        "license": "CC BY 4.0",
+        "transformation_notes": "See python-demo/assets-p002/manifest.json; controlled synthetic modification is not an observed surgical result."
+      }
+    },
+    {
+      "path": "python-demo/assets-p002/collision-modified.ply",
+      "bytes": 1450106,
+      "git_blob_sha": "4c1fa6b12b1114f2d9b8f76cb1971601762e20df",
+      "already_in_destination_base": true,
+      "classification": "inherited public NasalSeg P002 derivative; no raw CT added",
+      "attribution": {
+        "source": "NasalSeg v2, Yichi Zhang et al.",
+        "url": "https://zenodo.org/records/13893419",
+        "license": "CC BY 4.0",
+        "transformation_notes": "See python-demo/assets-p002/manifest.json; controlled synthetic modification is not an observed surgical result."
+      }
+    },
+    {
+      "path": "python-demo/assets-p002/geometry.npz",
+      "bytes": 432,
+      "git_blob_sha": "bc6a970e37be379315cf2414766d7dad1b58ed99",
+      "already_in_destination_base": true,
+      "classification": "inherited public NasalSeg P002 derivative; no raw CT added",
+      "attribution": {
+        "source": "NasalSeg v2, Yichi Zhang et al.",
+        "url": "https://zenodo.org/records/13893419",
+        "license": "CC BY 4.0",
+        "transformation_notes": "See python-demo/assets-p002/manifest.json; controlled synthetic modification is not an observed surgical result."
+      }
+    },
+    {
+      "path": "python-demo/assets-p002/manifest.json",
+      "bytes": 1343,
+      "git_blob_sha": "1891cda9149a4cb0139b0a721feefd50a531160b",
+      "already_in_destination_base": true,
+      "classification": "inherited public NasalSeg P002 derivative; no raw CT added",
+      "attribution": {
+        "source": "NasalSeg v2, Yichi Zhang et al.",
+        "url": "https://zenodo.org/records/13893419",
+        "license": "CC BY 4.0",
+        "transformation_notes": "See python-demo/assets-p002/manifest.json; controlled synthetic modification is not an observed surgical result."
+      }
+    },
+    {
+      "path": "python-demo/assets-p002/modified.ply",
+      "bytes": 1401395,
+      "git_blob_sha": "cdc41e2390d4cb9a7a59bf66ec050a500e021269",
+      "already_in_destination_base": true,
+      "classification": "inherited public NasalSeg P002 derivative; no raw CT added",
+      "attribution": {
+        "source": "NasalSeg v2, Yichi Zhang et al.",
+        "url": "https://zenodo.org/records/13893419",
+        "license": "CC BY 4.0",
+        "transformation_notes": "See python-demo/assets-p002/manifest.json; controlled synthetic modification is not an observed surgical result."
+      }
+    },
+    {
+      "path": "unity/Assets/Resources/P002.bytes",
+      "bytes": 5479784,
+      "git_blob_sha": "9f26c3201f1305ccc94ad1a53ade4160fc24f117",
+      "already_in_destination_base": true,
+      "classification": "inherited public NasalSeg P002 derivative; no raw CT added",
+      "attribution": {
+        "source": "NasalSeg v2, Yichi Zhang et al.",
+        "url": "https://zenodo.org/records/13893419",
+        "license": "CC BY 4.0",
+        "transformation_notes": "See python-demo/assets-p002/manifest.json; controlled synthetic modification is not an observed surgical result."
+      }
+    }
+  ]
+}

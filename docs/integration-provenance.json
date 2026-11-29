@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "review_required": true,
+  "code_license_status": "No top-level code license found in either source repository; no relicensing is applied.",
+  "original_case_files": [
+    {
+      "destination": "tools/case_support/__init__.py",
+      "source_repository": "Lonwfch/AR-Sinus-Surgery",
+      "source_branch": "feature/quest3-virtual-endoscope-demo",
+      "source_path": "src/ar_sinus_surgery/__init__.py",
+      "source_state": "736c3893fc9b7577094186ef78b759887701b96f",
+      "source_sha256": "f6e0eea352ef37c4cf6d40589487517ba294bc718fdf3763f7cc6bd48a90a6df"
+    },
+    {
+      "destination": "tools/case_support/virtual_endoscope.py",
+      "source_repository": "Lonwfch/AR-Sinus-Surgery",
+      "source_branch": "feature/quest3-virtual-endoscope-demo",
+      "source_path": "src/ar_sinus_surgery/virtual_endoscope.py",
+      "source_state": "uncommitted local work",
+      "source_sha256": "725a585a7eca5239491c334374a81701ee9ec7f116c2ae4e67cea127f1c37f53"
+    },
+    {
+      "destination": "tools/case_support/volume_geometry.py",
+      "source_repository": "Lonwfch/AR-Sinus-Surgery",
+      "source_branch": "feature/quest3-virtual-endoscope-demo",
+      "source_path": "src/ar_sinus_surgery/volume_geometry.py",
+      "source_state": "736c3893fc9b7577094186ef78b759887701b96f",
+      "source_sha256": "6db386cd2da4c7d9997a2515e90c8f16f6e8da988c05a653ec29f230891ae8bb"
+    },
+    {
+      "destination": "tools/case_support/case_package.py",
+      "source_repository": "Lonwfch/AR-Sinus-Surgery",
+      "source_branch": "feature/quest3-virtual-endoscope-demo",
+      "source_path": "src/ar_sinus_surgery/case_package.py",
+      "source_state": "uncommitted local work",
+      "source_sha256": "314b1453eae48609d485ce92c20fabedba5af0f6270c0f06c6dada89f36d18a1"
+    }
+  ],
+  "destination_base": {
+    "repository": "workingczx/AR_final",
+    "branch": "demo",
+    "commit": "2b84bbe7306cf66277519ea45aba581bbd21d9eb"
+  },
+  "local_ar_final_work": [
+    {
+      "destination": ".gitignore",
+      "source_path": ".gitignore",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "bc15b8d45109e6a1b4b958ba92536dcc40dc148e1bc505162301da6bb64464f5",
+      "integration_sha256": "28fe416e08e2bd1ef8970c6d0ce4f7423c47d511c6ea0dcd01198606039bef65"
+    },
+    {
+      "destination": "README.md",
+      "source_path": "README.md",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "69b98fee5880de8c227209099e5698d58e2074466d78e4cbca82ff0170315488",
+      "integration_sha256": "08fe6120e95ebbe003615ab3dc93805ebb2d4b9f0cd36b731ddae57f87882eb9"
+    },
+    {
+      "destination": "docs/calibration.md",
+      "source_path": "docs/calibration.md",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "a6fa2566e8db801e914cd5efd311fac53cb10acfa400ae0cdee0ebfbf5a8d721",
+      "integration_sha256": "e4af470b84dd0e85e881e7c23138000cfbe96a348fa6ec7f195dd9dd2ba8066d"
+    },
+    {
+      "destination": "docs/implementation-plan.md",
+      "source_path": "docs/implementation-plan.md",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "8a26387f103ce724518b21785c2877000f20002203c17cdfd6d63988a7496b92",
+      "integration_sha256": "8a26387f103ce724518b21785c2877000f20002203c17cdfd6d63988a7496b92"
+    },
+    {
+      "destination": "docs/local-review.md",
+      "source_path": "docs/local-review.md",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "1a4564209c539c939e4f1db6c6e82242ce9cc83b44aec0a019d5f71d08c18ab4",
+      "integration_sha256": "2b7c86f47a72a2320fee6adaaad07f275afea8c38d7daaf7edc39adfa1ddb80d"
+    },
+    {
+      "destination": "docs/physical-demo-checklist.md",
+      "source_path": "docs/physical-demo-checklist.md",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "e1adff4621158c7041f46f06e2ab10cced69fe45d2c28c6118e0e9a6ad654b28",
+      "integration_sha256": "3a84bdbf9bfb44466076a0b9a71f4d6100a912f5e94f1b3face9afa10a1be2bd"
+    },
+    {
+      "destination": "docs/printing.md",
+      "source_path": "docs/printing.md",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "44c7403f85a2423702ec9275322b41fdf8eff1e7dc68d9f130022d10682b96bf",
+      "integration_sha256": "278523a513a30f04ce8e3f684f307ee2b4716495004babd55a32cb1a1c126381"
+    },
+    {
+      "destination": "docs/unity-controls.md",
+      "source_path": "docs/unity-controls.md",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "81cae69e9b4ea8491b12d0410541e0081826090f6f480fab197bdd9ba242710d",
+      "integration_sha256": "435c1c1271a02552383ed471c85ec7754cc9a3686e8d98d348ef2c60b3c8092e"
+    },
+    {
+      "destination": "examples/calibration-demo.json",
+      "source_path": "examples/calibration-demo.json",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "8f9b48c4243c3fa94912bc6f66d715e09a1a5fc60e533194c349b558adc36c26",
+      "integration_sha256": "8f9b48c4243c3fa94912bc6f66d715e09a1a5fc60e533194c349b558adc36c26"
+    },
+    {
+      "destination": "examples/calibration-input.json",
+      "source_path": "examples/calibration-input.json",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "6a6e5c7ac4421a24ced6b39faa450458fa425befe81b26f83f6ad505f46eef48",
+      "integration_sha256": "6a6e5c7ac4421a24ced6b39faa450458fa425befe81b26f83f6ad505f46eef48"
+    },
+    {
+      "destination": "tools/calibrate.py",
+      "source_path": "tools/calibrate.py",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "6294be6a563d5c4d766508127da2bda5abc46963b70e98119a80b03050b275db",
+      "integration_sha256": "6294be6a563d5c4d766508127da2bda5abc46963b70e98119a80b03050b275db"
+    },
+    {
+      "destination": "tools/prepare_print.py",
+      "source_path": "tools/prepare_print.py",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "bcc8593af74a068b8f35e29ec2b83efb85c7265fb21b447cf70667b2e9faf68e",
+      "integration_sha256": "74ab7e8c1c565b18d05047c6a629eb47e64c69ba160d9ebdc37352c2736b4385"
+    },
+    {
+      "destination": "tools/requirements.txt",
+      "source_path": "tools/requirements.txt",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "7907140d92f47e6b2f252bef70a2c1042f3cfdd90c80e21d845c9c89a21bd702",
+      "integration_sha256": "76fe8a2e9e7afaaaedd09f92390ae5e81bb82aaa528172904342aa83cfbd30ea"
+    },
+    {
+      "destination": "tools/tests/test_calibrate.py",
+      "source_path": "tools/tests/test_calibrate.py",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "ae9f223bc91c7773d67d5cc1e255cac30cffddeae3480af7b0f514f0e48ebe0e",
+      "integration_sha256": "ae9f223bc91c7773d67d5cc1e255cac30cffddeae3480af7b0f514f0e48ebe0e"
+    },
+    {
+      "destination": "tools/tests/test_prepare_print.py",
+      "source_path": "tools/tests/test_prepare_print.py",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "78d24e7011193b9a77269318f9a90c582c3d4694e07d46419a4ddc82d05d6686",
+      "integration_sha256": "d19618d032f9d3e9506a9245cca83cd9b6a0d7832d62d53dd6d052497911c61a"
+    },
+    {
+      "destination": "unity/Assets/Editor/EndoscopeBuild.cs",
+      "source_path": "unity/Assets/Editor/EndoscopeBuild.cs",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "eb5a55ebbbf464348fdf7c39ba6c1e1da01118235b4802699106c63ad6d7c823",
+      "integration_sha256": "eb5a55ebbbf464348fdf7c39ba6c1e1da01118235b4802699106c63ad6d7c823"
+    },
+    {
+      "destination": "unity/Assets/Editor/EndoscopePhysicalValidation.cs",
+      "source_path": "unity/Assets/Editor/EndoscopePhysicalValidation.cs",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "70e1dcdb33330be2c190d2db145a8949741a8ac62528903a8fc458a1e5e1375c",
+      "integration_sha256": "5623bd30a6e58521397b13b87833981ac7e807ac1806fc534012450932920ca9"
+    },
+    {
+      "destination": "unity/Assets/Editor/EndoscopePhysicalValidation.cs.meta",
+      "source_path": "unity/Assets/Editor/EndoscopePhysicalValidation.cs.meta",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "7460fdf4efe5673028dc24109e0ceee93061f7c74abf777ed4206b5bbfb5d3b8",
+      "integration_sha256": "7460fdf4efe5673028dc24109e0ceee93061f7c74abf777ed4206b5bbfb5d3b8"
+    },
+    {
+      "destination": "unity/Assets/Editor/EndoscopePreview.cs",
+      "source_path": "unity/Assets/Editor/EndoscopePreview.cs",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "72a456892cf8389d0ae2cc1e35eed0f66ddf756f4a72f3c263e7fd424638ab1b",
+      "integration_sha256": "72a456892cf8389d0ae2cc1e35eed0f66ddf756f4a72f3c263e7fd424638ab1b"
+    },
+    {
+      "destination": "unity/Assets/Editor/EndoscopePreview.cs.meta",
+      "source_path": "unity/Assets/Editor/EndoscopePreview.cs.meta",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "46d3c90b488113e52be839e816c61a4c912f89662508858daed6f0bd229b2062",
+      "integration_sha256": "46d3c90b488113e52be839e816c61a4c912f89662508858daed6f0bd229b2062"
+    },
+    {
+      "destination": "unity/Assets/Resources/EndoscopeSurface.shader",
+      "source_path": "unity/Assets/Resources/EndoscopeSurface.shader",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "ab47af91b61ff9df89fbe7d3a8497ed3ba284c242b01cc6e2c6721db38e1d101",
+      "integration_sha256": "ab47af91b61ff9df89fbe7d3a8497ed3ba284c242b01cc6e2c6721db38e1d101"
+    },
+    {
+      "destination": "unity/Assets/Scripts/CalibrationJson.cs",
+      "source_path": "unity/Assets/Scripts/CalibrationJson.cs",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "e67175a005296b0061185452f60e9630e6312fe3f11223adc3531aaab642769d",
+      "integration_sha256": "e67175a005296b0061185452f60e9630e6312fe3f11223adc3531aaab642769d"
+    },
+    {
+      "destination": "unity/Assets/Scripts/CalibrationJson.cs.meta",
+      "source_path": "unity/Assets/Scripts/CalibrationJson.cs.meta",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "2bd5bb266d15cc8907b11c3be9c043a2a192c20a4c39753e8ecddbc4a39680b2",
+      "integration_sha256": "2bd5bb266d15cc8907b11c3be9c043a2a192c20a4c39753e8ecddbc4a39680b2"
+    },
+    {
+      "destination": "unity/Assets/Scripts/EndoscopeDemo.cs",
+      "source_path": "unity/Assets/Scripts/EndoscopeDemo.cs",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "0bd749aac9c2411ae4d2c74daf8e59bf7580e1da883606bb1b5b0c74a411262d",
+      "integration_sha256": "0bd749aac9c2411ae4d2c74daf8e59bf7580e1da883606bb1b5b0c74a411262d"
+    },
+    {
+      "destination": "unity/Assets/Scripts/PatientGeometry.cs",
+      "source_path": "unity/Assets/Scripts/PatientGeometry.cs",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "77a0096e09e143af11cc63551452a90d585c6cb21fa822887a1075554cb6f98f",
+      "integration_sha256": "77a0096e09e143af11cc63551452a90d585c6cb21fa822887a1075554cb6f98f"
+    },
+    {
+      "destination": "unity/Assets/Scripts/PhysicalCalibration.cs",
+      "source_path": "unity/Assets/Scripts/PhysicalCalibration.cs",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "0f790366cd9d158ce2e8c50fe6c760e1e112301a0283af26b1c2534e72b0ee9d",
+      "integration_sha256": "0f790366cd9d158ce2e8c50fe6c760e1e112301a0283af26b1c2534e72b0ee9d"
+    },
+    {
+      "destination": "unity/Assets/Scripts/PhysicalCalibration.cs.meta",
+      "source_path": "unity/Assets/Scripts/PhysicalCalibration.cs.meta",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "e714c2a38bace15726fb15e27f19b53e9a3b98344c7ce2eda8708ec36db12044",
+      "integration_sha256": "e714c2a38bace15726fb15e27f19b53e9a3b98344c7ce2eda8708ec36db12044"
+    },
+    {
+      "destination": "unity/Assets/Scripts/ScopeMotion.cs",
+      "source_path": "unity/Assets/Scripts/ScopeMotion.cs",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "6dd710407554f1a19500708d806ecc73b29ef6d3299d0594c58e7bc6218632b9",
+      "integration_sha256": "4c402ec82c4ca21f83c3f18c4638afa2e5e1a44742e45e828f8895f5bb58369e"
+    },
+    {
+      "destination": "unity/Packages/manifest.json",
+      "source_path": "unity/Packages/manifest.json",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "3f2cf992fc8a998ce27a02ce410cddf7aa5033b8edb1c90d694858b2c3ad1942",
+      "integration_sha256": "3f2cf992fc8a998ce27a02ce410cddf7aa5033b8edb1c90d694858b2c3ad1942"
+    },
+    {
+      "destination": "unity/Packages/packages-lock.json",
+      "source_path": "unity/Packages/packages-lock.json",
+      "source_branch": "feature/physical-demo-preparation",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "e061b1b111706f13f7c792a67d1e966c1394148b6a437d35c0b5fb9cdedfe772",
+      "integration_sha256": "e061b1b111706f13f7c792a67d1e966c1394148b6a437d35c0b5fb9cdedfe772"
+    }
+  ],
+  "original_test_and_cli_files": [
+    {
+      "destination": "tools/tests/test_case_package.py",
+      "source_repository": "Lonwfch/AR-Sinus-Surgery",
+      "source_branch": "feature/quest3-virtual-endoscope-demo",
+      "source_path": "tests/test_case_package.py",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "d8ba939bc0d2683c4190565028208da2c3e98c127f2a9bfafd3fcb39c9b6c30e",
+      "adaptation": "Namespace imports/checkout root and CLI invocation adapted; no Unity loader interoperability added."
+    },
+    {
+      "destination": "tools/tests/test_virtual_endoscope.py",
+      "source_repository": "Lonwfch/AR-Sinus-Surgery",
+      "source_branch": "feature/quest3-virtual-endoscope-demo",
+      "source_path": "tests/test_virtual_endoscope.py",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "0b58b3af00d04715b9e1c2826a3872bae252cbca528a2b57040a2909a9274a7a",
+      "adaptation": "Namespace imports/checkout root and CLI invocation adapted; no Unity loader interoperability added."
+    },
+    {
+      "destination": "tools/case_package_cli.py",
+      "source_repository": "Lonwfch/AR-Sinus-Surgery",
+      "source_branch": "feature/quest3-virtual-endoscope-demo",
+      "source_path": "synthetic_case_package.py",
+      "source_state": "preserved uncommitted local work",
+      "source_sha256": "dd614558fe68223cdb0262701c93d70426d92acf0e8108eecc88a00dc6143164",
+      "adaptation": "Namespace imports/checkout root and CLI invocation adapted; no Unity loader interoperability added."
+    }
+  ],
+  "new_integration_work": [
+    "unity/Assets/Editor/EndoscopeDesktopReview.cs",
+    "unity/Assets/Editor/EndoscopeDesktopReview.cs.meta",
+    "tools/__init__.py",
+    "docs/integration-plan.md",
+    "docs/integration-review.md",
+    "docs/unity-teammate-guide.md",
+    "docs/background-work.md",
+    "docs/case-package.md",
+    "docs/data-and-attribution.md",
+    "docs/asset-inventory.json"
+  ],
+  "publication_approval": {
+    "date": "2026-11-29",
+    "branch": "feature/consolidate-quest3-demo",
+    "target": "workingczx/AR_final:demo",
+    "scope": "Four reviewed commits, feature-branch push and PR; no merge",
+    "manual_compatibility_controls": "User confirmed all controls worked"
+  }
+}
