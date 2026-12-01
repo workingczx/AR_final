@@ -1,0 +1,23 @@
+{
+  "sample": "NasalSeg v2 / P002",
+  "ct_dimensions": [
+    164,
+    196,
+    49
+  ],
+  "ct_voxel_support_mm": [
+    96.09375,
+    114.84375,
+    73.50000000000001
+  ],
+  "whole_head_coverage": false,
+  "airway_display_displacement_max_mm": [
+    0.30000000000000676,
+    0.30000000000000676
+  ],
+  "paired_unchanged_airway_topology": true,
+  "envelope_triangle_count": 41999,
+  "high_density_triangle_count": 42000,
+  "high_density_threshold_hu": 450,
+  "collision_input": "Original P002.bytes BVHs are read unchanged"
+}

@@ -1,92 +1,62 @@
-# Quest 3 sinus anatomy demonstration
+# Virtual Endoscope with See-through AR Visualization
 
-A course AR prototype combining CT/segmentation-derived sinus anatomy, a matching 3D-printed insert, endoscope interaction, and synchronized external anatomy and scope-camera views.
+This course prototype pairs an external AR navigation view with a live render from a virtual rigid endoscope. The external view shows the scope and nearby CT-derived nasal anatomy. The tip camera renders the same accepted scope pose in a separate monitor. In simulation, requested motion is accepted only after swept tip and shaft checks. The app runs as a Mac desktop demo and builds for Meta Quest 3.
 
-The desktop simulation uses NasalSeg P002 geometry and a virtual rigid endoscope. The physical mode is designed for a registered printed model and a controller attached to a rigid tool. The internal view currently renders the 3D anatomy; live endoscope video is not connected. Red geometry is a deliberately introduced example change, not a detected surgical result. Earlier surgical-completeness work is [background research](docs/background-work.md).
+The bundled case uses NasalSeg P002. The head shell is an illustrative, unregistered model around the cropped CT. The red annotation marks a known synthetic surface deformation. Physical mode supports a registered phantom workflow with a tracked rigid tool. The prototype currently uses a virtual video feed. Quest runtime, physical registration accuracy, and clinical use remain outside the verified scope.
 
-This integration is on **feature/consolidate-quest3-demo**, based on **AR_final/demo**. Publication as a PR targeting **demo** was approved on 2026-11-29; merging requires separate approval. See the [integration review](docs/integration-review.md).
+## Run the demo
 
-## Open the Unity demo
+- **macOS:** Download and unzip the [V6 Mac build](https://github.com/workingczx/AR_final/raw/main/builds/VirtualEndoscope-macOS.zip), then open **Virtual Endoscope.app**.
+- **Quest 3:** Download the [V6 Quest APK](https://github.com/workingczx/AR_final/raw/main/builds/VirtualEndoscope-Quest.apk) and install it on a developer-enabled headset. This APK was built and its signature verified. On-device behavior remains to be checked.
+- **Unity Editor:** Use **Unity 6000.6.10f1**. Add the repository's [unity](unity/) folder in Unity Hub, import packages, and choose **Endoscope → Start desktop demo**. The scene is [Assets/Endoscope.unity](unity/Assets/Endoscope.unity). Use a Game view of at least 1152 × 720. To rebuild for Quest, install Android Build Support, Android SDK & NDK Tools, and OpenJDK in Unity Hub, then choose **Endoscope → Build Quest 3 APK**.
 
-Use **Unity 6000.6.10f1**, as recorded in [ProjectVersion.txt](unity/ProjectSettings/ProjectVersion.txt). The separate 6000.3.28f1 project is a compatibility check, not a replacement for this configuration. Exact-version import/Play/build acceptance is **pending** after an interrupted Editor download; see the [verification limits](docs/integration-review.md).
-
-1. Install that Editor in Unity Hub. Android Build Support, SDK/NDK and OpenJDK are needed for a Quest build; desktop Editor testing does not need a headset.
-2. In Hub, add the repository's **unity** folder, not the repository root or the old Quest3Demo project.
-3. Let packages import. Open [Assets/Endoscope.unity](unity/Assets/Endoscope.unity), or choose **Endoscope > Open demo scene**.
-4. Press Play, then click the Game view. Alternatively, use **Endoscope > Start desktop demo**.
-5. Start with a Game view of at least 1152 x 720. Expect an external anatomy view on the left, a virtual tip-camera view on the right, and controls/status below.
-6. Follow the [teammate walkthrough](docs/unity-teammate-guide.md). SampleScene is not used or required.
-
-| Action | Desktop | Quest mapping in source; hardware test pending |
+| Action | Desktop | Quest mapping in source |
 | --- | --- | --- |
 | Insert / withdraw | W / S | Right stick up / down |
-| Aim | A / D / R / F | Hold right trigger and move right stick |
-| Baseline / controlled change | M | Right A |
+| Aim | A / D / R / F | Right trigger + right stick |
+| Toggle original / modified case | M | Right A |
 | Reset simulated scope | Space | Right B |
-| External anatomy window | T | Left grip |
-| Internal see-through | V | Left X |
-| External window opacity | + / - | Left stick up / down |
-| Physical mode | P | Hold left Y, press left grip |
-| Reload calibration | C | Hold left Y, press right B |
+| Toggle external window | T | Left grip |
+| Toggle internal see-through | V | Left X |
+| Adjust window opacity | + / − | Left stick up / down |
 
-Physical mode requires measured, current-session calibration. Synthetic calibration cannot activate it. See [controls](docs/unity-controls.md) and [calibration](docs/calibration.md).
+On desktop, use the mouse for controls, right-drag to orbit the model, and scroll to zoom. **F11** enlarges the tip monitor, **Esc** returns, **Tab** opens Review tools, and **F12** saves a frame. On Quest, the source maps panel input to the right controller ray and trigger. See [full controls](docs/unity-controls.md), [team setup](docs/unity-teammate-guide.md), and [physical calibration](docs/calibration.md).
 
-## Implemented behavior and limits
+## What changed on November 30, 2026
 
-| Component | Implemented | Still needs validation or implementation |
-| --- | --- | --- |
-| Anatomy and simulation | P002 geometry, controlled modification, insertion/withdrawal/aiming with rejected-move preservation | Anatomy/route review for the chosen real instrument |
-| Two views | Tip-following external window and internal camera; separate see-through switches | Headset stereo, passthrough compositing, readability and performance |
-| Physical workflow | Registration loading, measured tracker-to-tip composition, tracking-loss/recenter handling, advisory boundary feedback | Landmark acquisition, actual measurements, attachment rigidity and Quest testing |
-| Offline tools | Rigid registration, pivot-position fit, print preparation, case-package checks | Real camera orientation and instrument dimensions; physical fit/error measurements |
-| Printing | Two regional STL halves can be generated with registration landmarks | Candidate fails the conservative route-clearance check; not print-ready |
-| Software verification | Python tests, Unity logic checks, repeatable actual Play-mode input checks | See the dated [verification results](docs/integration-review.md); do not infer hardware success |
+The comparison point is the checkout used to start the work, [`feature/consolidate-quest3-demo` at `5620a09`](https://github.com/workingczx/AR_final/tree/5620a09470543945e80f94a073b3c565194f486a). It already provided swept collision checks, the synchronized virtual tip feed, separate anatomy and internal views, physical tracking and registration scaffolding, and offline calibration and printing tools.
 
-The supplied anatomy is a cropped regional model, not a complete head. Its local print candidate is 48 x 40 x 48 mm. A conservative 0.8 mm-radius probe check fails near the route end. Review geometry, wall thickness and the real scope before printing.
-
-In physical mode, the display follows the measured tool even outside the modeled region. It cannot physically prevent insertion. Haptics are advisory and are suppressed outside modeled coverage. The external cutaway displays the registered model over the opaque manikin; it does not reveal the object's actual interior.
-
-## Software checks
-
-From the repository root, use Python 3.10-3.12 in an isolated environment. Check your selected Python version first. Keep environments and Unity caches on local storage when the checkout is Drive-backed.
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r tools/requirements.txt
-.\.venv\Scripts\python.exe -B -m unittest discover -s tools/tests -v
-.\.venv\Scripts\python.exe -B -m tools.case_package_cli generate --output demo_output/synthetic-review
-.\.venv\Scripts\python.exe -B -m tools.case_package_cli validate demo_output/synthetic-review
-```
-
-On macOS/Linux, use `.venv/bin/python`. Generate into a new directory; the case tool refuses to overwrite an existing package. The case-package utility is an offline validator/reference implementation imported from the original project. It is **not wired into the current Unity binary-geometry loader**; see [the format boundary](docs/case-package.md).
-
-Unity menus:
-
-- **Endoscope > Validate P002 motion**
-- **Endoscope > Validate physical workflow**
-- **Endoscope > Run desktop Play-mode checks** (enters the actual scene and injects keyboard events)
-- **Endoscope > Build Windows app / Build Mac app / Build Quest 3 APK**
-
-New reports/builds go under ignored `unity/Builds/`. A successful compile or automated input check does not certify a clean standalone startup or Quest behavior. Existing archives/APK under `builds/` belong to the older base and do not contain this integration.
-
-## Folder structure
-
-| Folder | Purpose |
+| Area | New since that checkout |
 | --- | --- |
-| [unity](unity/) | The single current Unity application, scene, shaders, metadata and project settings |
-| [tools](tools/) | Offline calibration and print-preparation tools |
-| [tools/case_support](tools/case_support/) | Reused synthetic package validation and voxel-motion reference |
-| [tools/tests](tools/tests/) | Calibration, print geometry, case integrity and motion regressions |
-| [examples](examples/) | Explicitly synthetic calibration input/output |
-| [docs](docs/) | Setup, interaction, physical tests, provenance and integration decisions |
-| [python-demo](python-demo/) | Retained earlier P002 desktop prototype and source preparation |
+| Navigation UI | Side-by-side external and tip views with **Demo** and **Research** layouts, an enlarged monitor, current mode and model labels, separate motion and clearance feedback, and a draggable and repositionable Quest panel with controller-ray interaction. |
+| CT and session review | Sagittal, coronal, and axial P002 previews with segmentation highlighting, jump-to-tip and slice-offset readouts, tip trail and anatomy labels, CSV session recording, and PNG capture. |
+| Camera evaluation | Rectangular and circular monitor formats, adjustable virtual field of view and illumination, a center reticle, and distinct labels for virtual, manual, or measured FOV sources. |
+| Layered anatomy | Display-only smoothing, a CT-derived high-density layer, and an illustrative MakeHuman head shell in the same view as the P002 airway. Skin, bone, airway, and procedural virtual mucosa use separate visual treatments. |
+| V6 local and global X-Ray | A true tip-centered spherical ROI plus an optional view-direction cutaway that clears foreground shell and bone locally. Global X-Ray uses a pale shell rim, ivory density layer, and muted cyan airway. The desktop Research layout now uses the main scene for head context. |
+| V6 difference overlay | The endoscopic image shows the known synthetic surface deformation as a 19% translucent fill and outline with depth occlusion. The external ROI radius no longer clips the internal overlay. Original and modified anatomy can be compared at the same accepted pose with the overlay off or on. |
 
-## Data, attribution and publication
+## V6 screenshots and demo video
 
-No new patient scans, segmentation volumes, derived patient models, third-party navigation code, calibration measurements or credentials are added by this integration. Existing public P002-derived assets are inherited unchanged from the destination base and listed in the [asset/provenance review](docs/data-and-attribution.md). Generated print files and new screenshots/builds remain local.
+[![Play the V6 demo video](docs/media/v6/v6-local.png)](docs/media/v6/demo.mp4)
 
-NasalSeg v2 is by Yichi Zhang and colleagues, [Zenodo DOI 10.5281/zenodo.13893419](https://doi.org/10.5281/zenodo.13893419), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The P002 transformations and controlled modifications are documented in the source manifests. Attribution does not establish clinical suitability.
+[Open or download `demo.mp4`](docs/media/v6/demo.mp4). The video compares the three exterior modes and the difference overlay at the same pose, then shows 16.8 mm of collision-checked insertion with a fixed lens orientation.
 
-Project code was consolidated from this repository, the original AR-Sinus-Surgery repository, and preserved local work. No top-level code license was found in either repository; this integration does not invent or change a license. Review the [source inventory](docs/integration-provenance.json) before publication.
+| Opaque | Local X-Ray with spherical ROI | Local X-Ray with view cutaway | Global X-Ray |
+| --- | --- | --- | --- |
+| ![Opaque](docs/media/v6/v6-opaque.png) | ![Local spherical ROI only](docs/media/v6/v6-local-roi-only.png) | ![Local view cutaway](docs/media/v6/v6-local.png) | ![Global X-Ray](docs/media/v6/v6-global.png) |
 
-Quest 3, the physical endoscope, printing and real registration remain separate acceptance tasks in the [physical checklist](docs/physical-demo-checklist.md).
+| Original CT | Modified CT with overlay off | Research view | Local cutaway at 20 mm |
+| --- | --- | --- | --- |
+| ![Original CT](docs/media/v6/v6-original.png) | ![Modified CT, overlay off](docs/media/v6/v6-modified-overlay-off.png) | ![Research view](docs/media/v6/v6-research.png) | ![Local cutaway, 20 mm](docs/media/v6/v6-local-20mm.png) |
+
+## Verification and limits
+
+- **Desktop:** [77 Play Mode assertions passed](docs/verification/v6/playmode-report.json) in Unity 6000.6.10f1. At 8.4 mm of accepted insertion, exterior mode, cutaway, and ROI radius changed the external image while the internal image remained pixel-identical. See the [fixed-pose comparison](docs/verification/v6/v6-fixed-pose.txt).
+- **Overlay:** The red annotation was visible on the modified case and absent behind a simulated opaque occluder, with the overlay off, on Original CT, and out of view. See the [occlusion check](docs/verification/v6/v6-depth-occlusion.txt).
+- **Builds and hardware:** Mac and Quest packages were built and signature-checked. Quest stereo, passthrough, controller behavior, and frame timing require headset validation. Physical use also requires independent registration and tool measurements. See the [physical checklist](docs/physical-demo-checklist.md).
+
+The repo contains the Unity project in [unity/](unity/), the earlier desktop prototype in [python-demo/](python-demo/), offline tools in [tools/](tools/), and setup and data documentation in [docs/](docs/). To run the offline Python checks with Python 3.10–3.12, install [tools/requirements.txt](tools/requirements.txt) in a virtual environment and run `python -B -m unittest discover -s tools/tests -v` from the repository root. For Unity checks, use the **Endoscope** menu.
+
+## Data and attribution
+
+NasalSeg v2 is by Yichi Zhang and colleagues under **CC BY 4.0**. The original P002 collision geometry and patient coordinate frame are retained. V4–V6 add display assets derived from the existing data and an illustrative shell derived from the CC0 MakeHuman base mesh. For sources and transforms, see the [dataset](https://doi.org/10.5281/zenodo.13893419), [data attribution](docs/data-and-attribution.md), [display geometry measurements](docs/p002-visual-report.json), and [shell placement report](docs/p002-head-shell-report.json).

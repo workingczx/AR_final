@@ -1,0 +1,8 @@
+Fixed-pose comparison at 8.4 mm accepted insertion, modified model
+v6-opaque: 1326 changed external pixels, 0 changed tip-camera pixels
+v6-global: 50940 changed external pixels, 0 changed tip-camera pixels
+v6-local-roi-only: 1223 changed external pixels, 0 changed tip-camera pixels
+v6-local-20mm: 2688 changed external pixels, 0 changed tip-camera pixels
+Modified overlay ON vs OFF: 61078 changed tip-camera pixels
+Modified OFF vs Original: 63840 changed tip-camera pixels
+Insertion capture: 28 accepted 0.6 mm increments (16.8 mm), unchanged lens orientation.

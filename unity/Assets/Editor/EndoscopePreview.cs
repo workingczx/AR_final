@@ -67,6 +67,71 @@ public static class EndoscopePreview
         foreach (var image in new[] {externalOn,internalOpaque,externalOff,unchangedInternal,internalSeeThrough,unchangedExternal,portal}) UnityEngine.Object.DestroyImmediate(image);
     }
 
+    public static void ValidateDifferenceOcclusion()
+    {
+        if (!Application.isBatchMode)
+            throw new InvalidOperationException("Run the render check in its own batch process.");
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var demo = new GameObject("V3 occlusion check").AddComponent<EndoscopeDemo>();
+        Invoke(demo,"Start");
+        var motion = Field<ScopeMotion>(demo,"motion");
+        var lens = Field<Camera>(demo,"tipCamera");
+        demo.SetNavigationModel(true);
+        int visible = 0;
+        for (int i = 0; i <= 28 && visible == 0; i++)
+        {
+            if (i > 0 && !motion.Input(Vector2.up,false,.1f)) break;
+            Invoke(demo,"UpdatePose");
+            visible = CountRed(lens);
+        }
+        if (visible == 0) throw new InvalidOperationException("No visible red difference found on the P002 route.");
+
+        var occluder = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        occluder.layer = Field<MeshFilter>(demo,"interiorMesh").gameObject.layer;
+        occluder.transform.SetParent(lens.transform,false);
+        occluder.transform.localPosition = Vector3.forward*.00035f;
+        occluder.transform.localScale = Vector3.one*.002f;
+        var material = new Material(Shader.Find("Endoscope/Surface")) { renderQueue = 1980 };
+        material.SetFloat("_Mode",3);
+        material.SetFloat("_DepthWrite",1);
+        material.SetColor("_Color",new Color(.2f,.35f,.4f,1));
+        occluder.GetComponent<MeshRenderer>().sharedMaterial = material;
+        int hidden = CountRed(lens);
+        UnityEngine.Object.DestroyImmediate(occluder);
+        UnityEngine.Object.DestroyImmediate(material);
+        if (hidden != 0) throw new InvalidOperationException("A front occluder failed to hide red difference pixels.");
+        demo.ToggleNavigationDifferences();
+        Invoke(demo,"UpdatePose");
+        int highlightOff = CountRed(lens);
+        demo.ToggleNavigationDifferences();
+        demo.SetNavigationModel(false);
+        Invoke(demo,"UpdatePose");
+        int original = CountRed(lens);
+        demo.SetNavigationModel(true);
+        Invoke(demo,"UpdatePose");
+        Quaternion cameraRotation = lens.transform.localRotation;
+        lens.transform.localRotation = cameraRotation * Quaternion.Euler(0,180,0);
+        int outsideView = CountRed(lens);
+        lens.transform.localRotation = cameraRotation;
+        if (highlightOff != 0 || original != 0 || outsideView != 0)
+            throw new InvalidOperationException("Red pixels persisted in a disabled, original, or out-of-view condition.");
+        string directory = Path.GetFullPath("Builds/Review");
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(Path.Combine(directory,"v3-depth-occlusion.txt"),
+            $"Visible difference pixels: {visible}\nWith a synthetic opaque occluder: {hidden}\nHighlight off: {highlightOff}\nOriginal CT: {original}\nOut of view: {outsideView}\n");
+        Debug.Log($"P002 difference depth check passed: {visible} visible pixels, {hidden} behind a synthetic opaque occluder.");
+    }
+
+    static int CountRed(Camera camera)
+    {
+        var image = Render(camera,324,243);
+        int count = 0;
+        foreach (Color32 pixel in image.GetPixels32())
+            if (DifferenceVisibility.IsOverlayPixel(pixel)) count++;
+        UnityEngine.Object.DestroyImmediate(image);
+        return count;
+    }
+
     static Texture2D Render(Camera camera, int width, int height)
     {
         var target = new RenderTexture(width,height,24);

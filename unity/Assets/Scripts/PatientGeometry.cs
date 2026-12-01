@@ -5,6 +5,8 @@ using UnityEngine.Rendering;
 public sealed class PatientGeometry
 {
     public readonly Mesh Baseline, Modified, Difference;
+    public Mesh Envelope { get; private set; }
+    public Mesh DenseContext { get; private set; }
     public readonly SurfaceTree[] Walls;
 
     public PatientGeometry(byte[] bytes)
@@ -18,6 +20,67 @@ public sealed class PatientGeometry
         Walls = new[] { new SurfaceTree(reader), new SurfaceTree(reader) };
         if (reader.BaseStream.Position != reader.BaseStream.Length)
             throw new InvalidDataException("Unexpected patient geometry data");
+    }
+
+    public void ApplyVisualAnatomy(byte[] bytes)
+    {
+        using var reader = new BinaryReader(new MemoryStream(bytes));
+        if (new string(reader.ReadChars(4)) != "V4P2") throw new InvalidDataException("Invalid P002 display asset.");
+        var originalModified = Modified.vertices;
+        ApplyPositions(Baseline,reader);
+        ApplyPositions(Modified,reader);
+        // Patch triangles were exported from the same vertices as the modified mesh.
+        var mapping = new System.Collections.Generic.Dictionary<Vector3,Vector3>(originalModified.Length);
+        var smooth = Modified.vertices;
+        for (int i = 0; i < smooth.Length; i++) mapping[originalModified[i]] = smooth[i];
+        var edge = Difference.vertices;
+        for (int i = 0; i < edge.Length; i++) edge[i] = mapping[edge[i]];
+        Difference.vertices = edge;
+        Difference.RecalculateNormals();
+        Envelope = ReadMesh(reader,"Cropped CT tissue envelope");
+        DenseContext = ReadMesh(reader,"High-density bone and teeth proxy");
+        if (reader.BaseStream.Position != reader.BaseStream.Length)
+            throw new InvalidDataException("Unexpected trailing display geometry.");
+    }
+
+    static void ApplyPositions(Mesh mesh, BinaryReader reader)
+    {
+        var positions = mesh.vertices;
+        if (reader.ReadInt32() != positions.Length) throw new InvalidDataException("Mismatched P002 display topology.");
+        for (int i = 0; i < positions.Length; i++) positions[i] = ReadVector(reader);
+        mesh.vertices = positions;
+        mesh.RecalculateNormals();
+    }
+
+    public static Mesh ReadDisplayMesh(byte[] bytes,string name)
+    {
+        using var reader = new BinaryReader(new MemoryStream(bytes));
+        var mesh = ReadMesh(reader,name);
+        if (reader.BaseStream.Position != reader.BaseStream.Length)
+            throw new InvalidDataException("Unexpected trailing display mesh data.");
+        return mesh;
+    }
+
+    public Mesh CreateDifferenceOutline()
+    {
+        var edges = new System.Collections.Generic.Dictionary<(int,int),int>();
+        var triangles = Difference.triangles;
+        for (int i=0; i<triangles.Length; i+=3)
+        {
+            for (int k=0; k<3; k++)
+            {
+                int a=triangles[i+k], b=triangles[i+(k+1)%3];
+                var key = (Mathf.Min(a,b),Mathf.Max(a,b));
+                edges.TryGetValue(key,out int count);
+                edges[key] = count+1;
+            }
+        }
+        var lines = new System.Collections.Generic.List<int>();
+        foreach (var edge in edges)
+            if (edge.Value == 1) { lines.Add(edge.Key.Item1); lines.Add(edge.Key.Item2); }
+        var mesh = new Mesh { name = "Synthetic patch outline", vertices = Difference.vertices };
+        mesh.SetIndices(lines.ToArray(),MeshTopology.Lines,0);
+        return mesh;
     }
 
     static Mesh ReadMesh(BinaryReader reader, string name)

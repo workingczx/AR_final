@@ -7,6 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UI;
 
 // Editor-only checks drive the actual Play-mode Update loop with keyboard events.
 // They do not exercise Quest hardware, passthrough, or physical registration.
@@ -104,12 +105,21 @@ public static class EndoscopeDesktopReview
     }
     static void Keys(params Key[] keys) => InputSystem.QueueStateEvent(testKeyboard,new KeyboardState(keys));
 
+    static T Control<T>(string name) where T : Component
+    {
+        foreach (T control in Field<NavigationPanel>("navigation").GetComponentsInChildren<T>())
+            if (control.name == name) return control;
+        throw new InvalidOperationException("Navigation control missing: " + name);
+    }
+
     static void Synchronized()
     {
         var camera = Field<Camera>("tipCamera");
         Require(Vector3.Distance(camera.transform.localPosition,motion.CameraPosition) < 1e-6f,
             "Tip camera follows accepted scope position");
-        Require(Quaternion.Angle(camera.transform.localRotation,motion.Rotation) < .02f,
+        var actualRotation = camera.transform.localRotation;
+        Require((actualRotation*Vector3.forward-motion.Rotation*Vector3.forward).sqrMagnitude < 1e-8f &&
+            (actualRotation*Vector3.up-motion.Rotation*Vector3.up).sqrMagnitude < 1e-8f,
             "Tip camera follows accepted scope orientation");
         var marker = Field<Transform>("marker");
         Require(Vector3.Distance(marker.localPosition,motion.Tip) < 1e-6f,
@@ -152,7 +162,9 @@ public static class EndoscopeDesktopReview
                     Keys(); Require(!views.AnatomyWindow && views.InternalSeeThrough,"V toggles only internal see-through");
                     Synchronized(); Keys(Key.M); break;
                 case 6:
-                    Keys(); Require(Field<bool>("modified"),"M selects the controlled synthetic modification"); Keys(Key.Space); break;
+                    Keys(); Require(Field<bool>("modified"),"M selects the controlled synthetic modification");
+                    Require(motion.Request(motion.Tip,motion.Rotation),"The accepted simulated pose remains valid after model switching");
+                    Keys(Key.Space); break;
                 case 7:
                     Keys(); Require(motion.Tip.magnitude < 1e-6f && Quaternion.Angle(motion.Rotation,Quaternion.identity) < .02f,"Space resets the simulated scope");
                     Require(!views.AnatomyWindow && views.InternalSeeThrough,"Reset preserves independent view choices");
@@ -163,7 +175,147 @@ public static class EndoscopeDesktopReview
                     Keys(); Require(Mathf.Abs(Field<float>("opacity")-initialOpacity) < 1e-5f,"Minus restores window opacity"); Keys(Key.T); break;
                 case 10:
                     Keys(); Require(views.AnatomyWindow && views.InternalSeeThrough,"Both see-through views can be enabled together");
-                    Synchronized(); Finish(null); break;
+                    Synchronized();
+                    Control<Button>("Global X-Ray").onClick.Invoke();
+                    Control<Slider>("Window radius").value = 17;
+                    Control<Button>("Camera frustum").onClick.Invoke();
+                    Control<Button>("Highlight differences").onClick.Invoke();
+                    break;
+                case 11:
+                    Require(Field<Material>("anatomyMaterial").GetFloat("_AnatomyDisplay") == 2,
+                        "Global X-Ray control updates the external anatomy shader");
+                    Require(Mathf.Abs(Field<float>("windowRadiusM") - .017f) < 1e-6f,
+                        "Window radius control uses millimetres");
+                    Require(!Field<LineRenderer>("frustum").enabled,
+                        "Camera-frustum control changes only its visibility");
+                    Require(!Field<MeshRenderer>("difference").enabled && !Field<MeshRenderer>("internalDifference").enabled,
+                        "Difference highlight can be disabled independently");
+                    Require(Field<bool>("modified") && views.InternalSeeThrough,
+                        "Highlight and external mode preserve the selected model and internal view");
+                    Control<Button>("Opaque").onClick.Invoke();
+                    break;
+                case 12:
+                    Require(!views.AnatomyWindow && views.InternalSeeThrough,
+                        "Opaque exterior leaves internal see-through enabled");
+                    Control<Button>("Reset settings").onClick.Invoke();
+                    break;
+                case 13:
+                    Require(views.AnatomyWindow && !views.InternalSeeThrough && !Field<bool>("modified"),
+                        "Default settings restore Local X-Ray, opaque tip view, and Original CT");
+                    Require(Field<LineRenderer>("frustum").enabled && Mathf.Abs(Field<float>("windowRadiusM") - .012f) < 1e-6f,
+                        "Default settings restore the frustum and P002 window radius");
+                    Synchronized();
+                    Require(Field<float>("shaftClearance") >= 0, "Accepted simulation exposes a modeled clearance bound");
+                    var cutaway = Control<Button>("View cutaway");
+                    Require(cutaway.interactable && demo.ViewCutawayEnabled, "Local simulation enables the optional view cutaway");
+                    var acceptedTip = motion.Tip;
+                    cutaway.onClick.Invoke();
+                    Require(!demo.ViewCutawayEnabled && motion.Tip == acceptedTip &&
+                        Mathf.Abs(Field<float>("windowRadiusM") - .012f) < 1e-6f,
+                        "The view cutaway toggle leaves the pose and true ROI radius unchanged");
+                    Control<Button>("ROI boundary").onClick.Invoke();
+                    Control<Button>("View shape").onClick.Invoke();
+                    Keys(Key.F11); break;
+                case 14:
+                    Keys(); Require(Field<NavigationPanel>("navigation").Expanded, "F11 expands the live endoscope monitor");
+                    var window = Field<Transform>("windowGuide");
+                    Require(window.gameObject.activeSelf && (window.localPosition-motion.Tip).sqrMagnitude < 1e-10f,
+                        "The optional window outline is centered on the accepted pose");
+                    Require(Control<RawImage>("Expanded tip camera image").material.GetFloat("_Circular") == 1,
+                        "Circular crop applies to the live render texture in the expanded monitor");
+                    break;
+                case 15:
+                    Keys(Key.Escape); break;
+                case 16:
+                    Keys(); Require(!Field<NavigationPanel>("navigation").Expanded, "Escape returns to the navigation layout");
+                    Control<Button>("Review tools").onClick.Invoke();
+                    break;
+                case 17:
+                    Require(Field<NavigationPanel>("navigation").ReviewOpen, "Review tools opens the CT review");
+                    var image = Control<RawImage>("P002 slice");
+                    Require(image.texture != null, "The axial CT atlas loads from actual P002 data");
+                    var axial = image.texture;
+                    Control<Button>("Jump to scope tip").onClick.Invoke();
+                    var grid = JsonUtility.FromJson<CtReviewGrid>(Resources.Load<TextAsset>("CTReview/P002-grid").text);
+                    int expected = grid.NearestSample(0,motion.Tip,out float offset,out bool outside);
+                    Require(Control<Slider>("Slice position").value == expected && Mathf.Abs(offset) <= 3 && !outside,
+                        "Jump uses the accepted tip, physical grid and nearest sampled plane");
+                    var projection = Control<RectTransform>("Tip projection");
+                    bool inSlice = grid.TryProject(0,motion.Tip,out Vector2 uv);
+                    Require(inSlice && projection.gameObject.activeInHierarchy &&
+                        Vector2.Distance(projection.anchorMin,new Vector2(uv.x,1-uv.y)) < 1e-6f,
+                        "CT crosshair follows the projected accepted tip in atlas coordinates");
+                    Control<Button>("Sagittal").onClick.Invoke();
+                    Require(image.texture != null && image.texture != axial, "Sagittal selection swaps the slice atlas");
+                    Require(grid.orientationEdges[0] == "R" && grid.orientationEdges[1] == "L" &&
+                        grid.orientationEdges[2] == "A", "P002 axial directions match its exported LPS axes");
+                    var before = image.uvRect;
+                    Control<Slider>("Slice position").value = 4;
+                    Require(image.uvRect != before, "The CT slice slider changes the selected image");
+                    Require(Control<RectTransform>("Tip projection").gameObject.activeInHierarchy,
+                        "Manual CT slices retain the tip projection when it remains in range");
+                    Require(!grid.Contains(grid.PatientToVoxel(Vector3.one)), "Out-of-volume tips are rejected by CT projection");
+                    Control<Button>("Coronal").onClick.Invoke();
+                    Require(image.texture != null && image.texture != axial, "Coronal selection loads data");
+                    Control<Button>("Quick guide").onClick.Invoke();
+                    break;
+                case 18:
+                    Require(Control<Text>("Start at the entry").gameObject.activeInHierarchy, "Quick guide shows the navigation workflow");
+                    Control<Button>("Session").onClick.Invoke();
+                    Control<Button>("Tip trail").onClick.Invoke();
+                    Control<Button>("Anatomy labels").onClick.Invoke();
+                    Control<Button>("Start recording").onClick.Invoke();
+                    Require(demo.ScopeHistoryVisible && demo.AnatomyLabelsVisible && demo.SessionRecording, "Review controls enable trail, labels and recording");
+                    Keys(Key.W);
+                    break;
+                case 19:
+                    Keys();
+                    Require(motion.Tip.magnitude < 1e-6f, "Scope input stays paused while the review tools are open");
+                    Control<Button>("Start recording").onClick.Invoke();
+                    Require(!demo.SessionRecording && demo.SessionStatus.Contains("samples ready"), "Stopping a recording retains sampled poses");
+                    Control<Button>("Export CSV").onClick.Invoke();
+                    Require(demo.SessionStatus.StartsWith("CSV saved"), "A session CSV is written to app storage");
+                    string csv = demo.SessionStatus.Split('\n')[1];
+                    var rows = File.ReadAllLines(csv);
+                    Require(rows.Length >= 2, "Session CSV has a header and a pose sample");
+                    Require(rows[0].Contains("proposed_qw") && rows[0].Contains("camera_x_m") &&
+                        rows[0].Contains("window_z_m") && rows[0].Contains("frame_time_ms") &&
+                        rows[1].Split(',').Length == rows[0].Split(',').Length,
+                        "Experiment rows contain aligned proposed, accepted, camera, window and frame data");
+                    File.Delete(csv);
+                    Synchronized();
+                    Require(!motion.CanKeepPose(new Pose(Vector3.one,Quaternion.identity)),
+                        "Model switching rejects a pose outside permitted coverage");
+                    Control<Button>("Camera").onClick.Invoke();
+                    Require(!Control<Button>("Use calibrated FOV").interactable,
+                        "No measured calibration disables the calibrated-FOV action");
+                    Require(Control<RawImage>("Live lens preview").texture == Field<RenderTexture>("tipImage"),
+                        "Settings use the same live render texture as navigation");
+                    Control<Slider>("Horizontal FOV").value = 100;
+                    Control<Slider>("Lens light").value = 1.3f;
+                    Control<Button>("Center reticle").onClick.Invoke();
+                    break;
+                case 20:
+                    var camera = Field<Camera>("tipCamera");
+                    float expectedFov = 2*Mathf.Atan(Mathf.Tan(50*Mathf.Deg2Rad)*.75f)*Mathf.Rad2Deg;
+                    Require(Mathf.Abs(camera.fieldOfView-expectedFov) < .02f &&
+                        Mathf.Abs(demo.CurrentLensFov-100) < .02f, "Virtual lens slider uses horizontal field of view");
+                    var frustum = Field<LineRenderer>("frustum");
+                    Require(Mathf.Abs(frustum.GetPosition(1).x-frustum.GetPosition(0).x+
+                        Mathf.Tan(50*Mathf.Deg2Rad)*.010f) < 1e-5f,
+                        "External frustum uses the same adjustable lens projection");
+                    Require(Mathf.Abs(Field<Material>("internalMaterial").GetFloat("_LensLight")-1.3f) < .001f,
+                        "Lens intensity updates the rendering material");
+                    Control<Button>("Back to navigation").onClick.Invoke();
+                    Control<Button>("Switch to Demo").onClick.Invoke();
+                    break;
+                case 21:
+                    Require(Control<Button>("Switch to Research").gameObject.activeInHierarchy,
+                        "Demo Mode uses the compact presentation layout");
+                    Control<Button>("Switch to Research").onClick.Invoke();
+                    Require(Control<Button>("Switch to Demo").gameObject.activeInHierarchy,
+                        "Research Mode restores the full navigation controls");
+                    Finish(null); break;
             }
         }
         catch (Exception error) { Finish(error.ToString()); }

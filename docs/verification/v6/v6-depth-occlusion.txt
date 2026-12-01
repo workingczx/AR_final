@@ -1,0 +1,5 @@
+Visible difference pixels: 63183
+With a synthetic opaque occluder: 0
+Highlight off: 0
+Original CT: 0
+Out of view: 0

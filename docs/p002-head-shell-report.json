@@ -1,0 +1,18 @@
+{
+  "asset": "MakeHuman CC0 base head/neck crop",
+  "alignment": "visual only, not patient registration",
+  "generic_nose_anchor_in_head_metres": [
+    0.0,
+    -0.0262449998408556,
+    0.10361500084400177
+  ],
+  "estimated_p002_nose_lps_mm": [
+    -105.17578125,
+    -329.70703125,
+    -526.5
+  ],
+  "generic_shell_uniform_scale": 0.88,
+  "triangles": 8524,
+  "p002_geometry_scale": 1,
+  "collision_geometry": "Original P002 BVHs, independent of head shell"
+}
