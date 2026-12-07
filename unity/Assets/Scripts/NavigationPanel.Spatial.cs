@@ -13,6 +13,31 @@ public sealed partial class NavigationPanel
     CtReviewGrid viewGrid;
 
     Text compactXray, compactModel, compactAnatomy, compactHelpful;
+    readonly System.Collections.Generic.List<(Button button, Text caption, bool bracket)> overlayControls = new();
+
+    void AddToolOverlayButton(bool bracket, float x, float y, float width, float height)
+    {
+        var button = Button(bracket ? "Bracket overlay" : "Dummy overlay",x,y,width,height,() => {
+            if (bracket) demo.SetBracketOverlayEnabled(!demo.BracketOverlayEnabled);
+            else demo.SetDummyOverlayEnabled(!demo.DummyOverlayEnabled);
+            RefreshToolOverlayControls();
+        });
+        var caption = Caption(button);
+        caption.fontSize = 16;
+        overlayControls.Add((button,caption,bracket));
+        RefreshToolOverlayControls();
+    }
+
+    void RefreshToolOverlayControls()
+    {
+        foreach (var control in overlayControls)
+        {
+            control.button.interactable = demo.HasConfirmedToolFit;
+            bool enabled = demo.HasConfirmedToolFit && (control.bracket ? demo.BracketOverlayEnabled : demo.DummyOverlayEnabled);
+            Assign(control.caption,control.bracket ? (enabled ? "Bracket ON" : "Bracket OFF") : (enabled ? "Dummy ON" : "Dummy OFF"));
+            Selected(control.button,enabled);
+        }
+    }
 
     void BuildCompact(RenderTexture image)
     {
@@ -66,6 +91,11 @@ public sealed partial class NavigationPanel
             compactHelpful = Label("",730,692,502,51,13,Muted);
             Button("Controls",1125,638,108,31,ToggleCompactControls);
             Button("Reposition",1000,638,117,31,demo.RepositionNavigationPanel);
+            var fit = Button("Fit tool",700,746,171,42,demo.ToggleToolAlignmentFromPanel);
+            Caption(fit).text = "Fit tool / move bracket";
+            AddToolOverlayButton(true,878,746,111,42);
+            AddToolOverlayButton(false,996,746,103,42);
+            Button("Register manikin",1106,746,130,42,OpenRegistrationPage);
         }
         layout = research;
         SetDemoMode(spatial);

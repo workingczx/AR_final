@@ -131,6 +131,13 @@ public sealed class QuestPanelPointer
         captured = movingPanel = false;
     }
 
+    // Discard navigation hover/drag without sending a click when fitting uses the controllers.
+    public void Suspend(bool triggerHeld)
+    {
+        if (hover != null || captured || ray.enabled) Cancel();
+        previousTrigger = triggerHeld;
+    }
+
     void Cancel()
     {
         if (press != null) ExecuteEvents.Execute(press, data, ExecuteEvents.pointerUpHandler);

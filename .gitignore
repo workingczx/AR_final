@@ -63,3 +63,7 @@ Thumbs.db
 *.pfx
 *.p12
 *.keystore
+
+# Matching local printed-insert meshes and Unity metadata.
+/unity/Assets/Resources/PrintedInsertLeftP002.bytes*
+/unity/Assets/Resources/PrintedInsertRightP002.bytes*

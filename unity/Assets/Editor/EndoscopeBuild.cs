@@ -14,6 +14,7 @@ using UnityEngine.XR.OpenXR;
 using UnityEngine.XR.OpenXR.Features.Interactions;
 using UnityEngine.XR.OpenXR.Features.Meta;
 using UnityEngine.XR.OpenXR.Features.MetaQuestSupport;
+using UnityEngine.XR.OpenXR.Features.CompositionLayers;
 
 public static class EndoscopeBuild
 {
@@ -75,6 +76,7 @@ public static class EndoscopeBuild
         Enable(xr.GetFeature<MetaQuestTouchPlusControllerProfile>());
         Enable(xr.GetFeature<ARSessionFeature>());
         Enable(xr.GetFeature<ARCameraFeature>());
+        Enable(xr.GetFeature<OpenXRCompositionLayersFeature>());
         EditorUtility.SetDirty(platform);
         EditorUtility.SetDirty(platform.Manager);
         EditorUtility.SetDirty(xr);
