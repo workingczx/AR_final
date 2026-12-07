@@ -7,6 +7,12 @@ public sealed partial class NavigationPanel
     static readonly string[] Planes = { "Axial", "Coronal", "Sagittal" };
     readonly Texture2D[] atlases = new Texture2D[3];
     RectTransform focusLayout, reviewLayout, slicesPage, sessionPage, guidePage, registrationPage, cameraPage;
+    RectTransform toolFitLayout, previousToolFitScreen;
+    RectTransform reviewBackground;
+    Text activeManikinAlignment;
+    Button beginManual, beginLandmarks, fitProbe, undoLandmark, cancelAlignment, confirmAlignment;
+    Button fileTracking, reloadCalibration;
+    Text toolFitTitle, toolFitMessage, fitFirstHeading, fitFirstHelp, fitFineHeading, fitFineHelp, fitFinishHelp;
     RawImage focusFeed, sliceImage;
     Text focusStatus, focusBadge, focusClearance, focusUnavailable, sliceIndex, recordingCaption, historyCaption, labelsCaption, reviewStatus;
     Button[] reviewTabs, planeTabs;
@@ -28,6 +34,7 @@ public sealed partial class NavigationPanel
     public GameObject DragHandle { get; private set; }
     public bool ReviewOpen => reviewLayout != null && reviewLayout.gameObject.activeSelf;
     public bool Expanded => focusLayout != null && focusLayout.gameObject.activeSelf;
+    public bool RegistrationPageOpen => ReviewOpen && currentPage == ReviewPage.Registration;
 
     static RectTransform CenteredFrame(string name, Transform parent)
     {
@@ -60,7 +67,7 @@ public sealed partial class NavigationPanel
         focusLayout.gameObject.SetActive(false);
 
         reviewLayout = layout = CenteredFrame("Review tools",frameRoot);
-        Panel("Review background",24,20,1232,756,new Color(Surface.r,Surface.g,Surface.b,1));
+        reviewBackground = Panel("Review background",24,20,1232,756,new Color(Surface.r,Surface.g,Surface.b,1)).rectTransform;
         Label("DEMO REVIEW",48,33,650,39,26,Ink,true);
         Button("Back to navigation",1039,38,191,34,CloseExtraView);
         reviewTabs = new[] {
@@ -124,13 +131,16 @@ public sealed partial class NavigationPanel
             48,656,1182,38,16,Muted);
 
         registrationPage = layout = CenteredFrame("Registration page",reviewLayout);
-        Label("PHYSICAL REGISTRATION",48,151,1160,40,24,Ink,true);
-        physicalView = Caption(Button("Physical tracking",48,221,325,46,demo.ToggleNavigationPhysical));
-        Button("Reload / re-register",389,221,280,46,demo.RegisterFromPanel);
-        Label("Use a measured calibration in the current tracking session.",48,309,1150,30,18,Muted);
-        Label("The virtual case remains available without a registered physical model.",48,351,1150,30,18,Muted);
-        registrationStatus = Label("",48,410,1150,85,18,Cyan);
-        registrationStatus.alignment = TextAnchor.UpperLeft;
+        if (spatial) BuildManikinRegistrationCard();
+        else
+        {
+            Label("PHYSICAL REGISTRATION",48,151,1160,40,24,Ink,true);
+            physicalView = Caption(Button("Physical tracking",48,221,325,46,demo.ToggleNavigationPhysical));
+            Button("Reload / re-register",389,221,280,46,demo.RegisterFromPanel);
+            Label("Use a measured calibration in the current tracking session.",48,309,1150,30,18,Muted);
+            Label("The virtual case remains available without a registered physical model.",48,351,1150,30,18,Muted);
+            registrationStatus = Label("",48,410,1150,85,18,Cyan,false,TextAnchor.UpperLeft);
+        }
         cameraPage = layout = CenteredFrame("Camera page",reviewLayout);
         Label("VIRTUAL LENS SETTINGS",48,151,1160,40,24,Ink,true);
         Label("Horizontal FOV",48,232,175,35,19,Ink);
@@ -153,6 +163,21 @@ public sealed partial class NavigationPanel
         SetupReticle(lensPreview);
         lensUnavailable = Label("TIP FEED UNAVAILABLE",628,265,584,438,20,Muted,true,TextAnchor.MiddleCenter);
         lensUnavailable.enabled = false;
+
+        if (spatial)
+        {
+            toolFitLayout = layout = CenteredFrame("Tool fitting", frameRoot);
+            Panel("Tool fit prompt", 676, 80, 568, 487, Surface);
+            toolFitTitle = Label("", 698, 94, 524, 41, 28, Ink, true);
+            toolFitMessage = Label("", 698, 138, 524, 66, 19, Cyan, false, TextAnchor.UpperLeft);
+            fitFirstHeading = Label("", 698, 210, 524, 32, 23, Ink, true);
+            fitFirstHelp = Label("", 698, 245, 524, 60, 20, Ink, false, TextAnchor.UpperLeft);
+            fitFineHeading = Label("", 698, 309, 524, 32, 23, Cyan, true);
+            fitFineHelp = Label("", 698, 345, 524, 116, 20, Ink, false, TextAnchor.UpperLeft);
+            Panel("Fit controls divider", 698, 473, 524, 1, ButtonFace);
+            fitFinishHelp = Label("", 698, 485, 524, 68, 20, Ink, false, TextAnchor.UpperLeft);
+            toolFitLayout.gameObject.SetActive(false);
+        }
         layout = normal;
         reviewLayout.gameObject.SetActive(false);
         ShowPage(ReviewPage.Slices);
@@ -164,8 +189,99 @@ public sealed partial class NavigationPanel
         Label(text,48,y+34,1160,31,17,Ink);
     }
 
+    void BuildManikinRegistrationCard()
+    {
+        // Keep the opposite half of the headset view open for the physical print.
+        Panel("Manikin registration card",650,140,592,640,Surface);
+        Label("Register the printed manikin",672,152,548,38,26,Ink,true);
+        activeManikinAlignment = Label("",672,194,548,56,19,Cyan,true,TextAnchor.UpperLeft);
+
+        beginManual = Button("Align by eye",672,254,254,44,demo.BeginManualManikinAlignment);
+        beginLandmarks = Button("Probe landmarks",940,254,280,44,demo.BeginLandmarkManikinAlignment);
+        Label("By eye",672,310,548,25,19,Ink,true);
+        Label("Hold the right grip and move or turn the controller.\nRelease and compare the print from the front and side.",
+            672,338,548,55,19,Ink,false,TextAnchor.UpperLeft);
+        Label("With the probe",672,400,548,25,19,Ink,true);
+        Label("Seat the tip on B1, B2, then B3. Squeeze the right trigger\naway from the panel at each point. Use B4 to check the fit.",
+            672,428,548,55,19,Ink,false,TextAnchor.UpperLeft);
+
+        Panel("Registration status divider",672,492,548,1,ButtonFace);
+        registrationStatus = Label("",672,503,548,122,20,Cyan,false,TextAnchor.UpperLeft);
+        fitProbe = Button("Fit tool",672,631,121,43,demo.FitManikinProbe);
+        undoLandmark = Button("Undo",802,631,113,43,demo.UndoManikinLandmark);
+        cancelAlignment = Button("Cancel",924,631,127,43,demo.CancelManikinAlignment);
+        confirmAlignment = Button("Confirm",1060,631,160,43,demo.ConfirmManikinAlignment);
+        Label("Fitted tool overlays",672,681,172,39,17,Muted);
+        AddToolOverlayButton(true,847,681,178,39);
+        AddToolOverlayButton(false,1034,681,186,39);
+        Panel("Calibration file divider",672,727,548,1,ButtonFace);
+        fileTracking = Button("Physical tracking",672,734,240,36,demo.ToggleNavigationPhysical);
+        physicalView = Caption(fileTracking);
+        reloadCalibration = Button("Reload from file",924,734,296,36,demo.RegisterFromPanel);
+        Caption(undoLandmark).text = "Undo · L grip";
+        Caption(cancelAlignment).text = "Cancel · Y";
+        Caption(confirmAlignment).text = "Confirm · X";
+        foreach (var action in new[] { beginManual, beginLandmarks, fitProbe, undoLandmark, cancelAlignment, confirmAlignment })
+            Caption(action).fontSize = 18;
+    }
+
+    public void RefreshManikinRegistrationPage()
+    {
+        if (!RegistrationPageOpen) return;
+        if (!spatial) { Assign(registrationStatus,demo.RegistrationStatus); return; }
+        RefreshToolOverlayControls();
+        Assign(activeManikinAlignment,demo.ActiveManikinAlignmentLabel);
+        Assign(registrationStatus,demo.ManikinAlignmentStatus);
+        bool editing = demo.IsEditingManikinAlignment;
+        beginManual.interactable = beginLandmarks.interactable = !editing;
+        fitProbe.interactable = !editing || demo.NeedsManikinProbeFit;
+        undoLandmark.interactable = demo.CanUndoManikinLandmark;
+        cancelAlignment.interactable = editing;
+        confirmAlignment.interactable = demo.CanConfirmManikinAlignment;
+        fileTracking.interactable = reloadCalibration.interactable = !editing;
+    }
+
+    public void ShowToolAlignment(ToolAlignmentFit.Phase phase, string message)
+        => ShowToolAlignment(phase, message, ToolAlignmentFit.FineMode.Move);
+
+    public void ShowToolAlignment(ToolAlignmentFit.Phase phase, string message, ToolAlignmentFit.FineMode mode)
+    {
+        if (toolFitLayout == null) return;
+        if (phase == ToolAlignmentFit.Phase.Hidden)
+        {
+            if (toolFitLayout.gameObject.activeSelf) SetScreen(previousToolFitScreen ?? NormalScreen);
+            previousToolFitScreen = null;
+            return;
+        }
+        if (!toolFitLayout.gameObject.activeSelf)
+        {
+            previousToolFitScreen = ReviewOpen ? reviewLayout : Expanded ? focusLayout : NormalScreen;
+            SetScreen(toolFitLayout);
+        }
+        bool locked = phase == ToolAlignmentFit.Phase.Confirmed;
+        bool turn = mode == ToolAlignmentFit.FineMode.Turn;
+        Assign(toolFitTitle, locked ? "Check the fit" : "Fit the mount and scope");
+        Assign(toolFitMessage, message);
+        Assign(fitFirstHeading, locked ? "1. Relax and regrip" : "1. Move the bracket and dummy together");
+        Assign(fitFirstHelp, locked
+            ? "Turn the real tool slowly. Check the bracket, tip and\nshaft from a second angle."
+            : "Keep the right hand still. Hold the left trigger and\nmove or turn your left hand. Release to keep the fit.");
+        string overlay = demo.BracketOverlayEnabled ? (demo.DummyOverlayEnabled ? "Both" : "Bracket only") :
+            (demo.DummyOverlayEnabled ? "Dummy only" : "Hidden");
+        Assign(fitFineHeading, locked ? "2. Choose an overlay   ·   " + overlay : turn ? "2. Fine adjustment   TURN" : "2. Fine adjustment   MOVE");
+        Assign(fitFineHelp, locked
+            ? "Press X again to change the overlay.\nBoth → Bracket → Dummy → Hidden"
+            : turn
+                ? "Left stick sideways turns the shaft left or right.\nUp/down tilts it about the center of the mount.\nRight stick up/down adjusts depth. Sideways rolls.\nClick the left stick for MOVE."
+                : "Left stick moves the bracket sideways or up/down.\nRight stick up/down adjusts depth. Sideways rolls.\nClick the left stick for TURN.");
+        Assign(fitFinishHelp, locked
+            ? "Click the left stick to move both parts again.\nPress Y to close and keep this display setting."
+            : "Left grip toggles the tip and shaft guide.\nPress X to confirm or Y to cancel.");
+    }
+
     void SetScreen(RectTransform screen)
     {
+        if (toolFitLayout != null) toolFitLayout.gameObject.SetActive(screen == toolFitLayout);
         layout.gameObject.SetActive(screen == layout);
         focusLayout.gameObject.SetActive(screen == focusLayout);
         reviewLayout.gameObject.SetActive(screen == reviewLayout);
@@ -183,7 +299,7 @@ public sealed partial class NavigationPanel
         CloseExtraView();
     }
 
-    void OpenRegistration() { SetScreen(reviewLayout); ShowPage(ReviewPage.Registration); }
+    public void OpenRegistrationPage() { SetScreen(reviewLayout); ShowPage(ReviewPage.Registration); }
 
     void ShowPage(ReviewPage page)
     {
@@ -192,10 +308,12 @@ public sealed partial class NavigationPanel
         sessionPage.gameObject.SetActive(page == ReviewPage.Session);
         guidePage.gameObject.SetActive(page == ReviewPage.Guide);
         registrationPage.gameObject.SetActive(page == ReviewPage.Registration);
+        if (spatial) reviewBackground.sizeDelta = new Vector2(1232,page == ReviewPage.Registration ? 110 : 756);
         cameraPage.gameObject.SetActive(page == ReviewPage.Camera);
         for (int i = 0; i < reviewTabs.Length; i++) Selected(reviewTabs[i],i == (int)page);
         if (ReviewOpen && page == ReviewPage.Slices) UpdateSlice();
         if (ReviewOpen && page == ReviewPage.Camera) RefreshReview();
+        if (page == ReviewPage.Registration) RefreshManikinRegistrationPage();
     }
 
     void SelectPlane(int value)
@@ -282,7 +400,7 @@ public sealed partial class NavigationPanel
             lensUnavailable.enabled = !live;
             Assign(reticleSetting,"Center reticle  " + Flag(reticleOn));
         }
-        if (currentPage == ReviewPage.Registration) Assign(registrationStatus,demo.RegistrationStatus);
+        if (currentPage == ReviewPage.Registration) RefreshManikinRegistrationPage();
         if (currentPage != ReviewPage.Session) return;
         Assign(historyCaption,"Tip trail  " + Flag(demo.ScopeHistoryVisible));
         Assign(labelsCaption,"Anatomy labels  " + Flag(demo.AnatomyLabelsVisible));

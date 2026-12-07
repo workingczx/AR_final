@@ -129,7 +129,7 @@ public sealed partial class NavigationPanel : MonoBehaviour
         Panel("Navigation controls", 24, 519, 1232, 256);
         Label("NAVIGATION CONTROLS", 48, 530, 312, 27, 19, Ink, true);
         Button("Review tools", 676, 530, 132, 28, () => SetScreen(reviewLayout));
-        Button("Registration", 817, 530, 130, 28, OpenRegistration);
+        Button("Registration", 817, 530, 130, 28, OpenRegistrationPage);
         Button("Reset settings", 957, 530, 142, 28, demo.RestoreNavigationSettings);
         Button(spatial ? "Reposition" : "Reset scope", 1109, 530, 121, 28,
             spatial ? demo.RepositionNavigationPanel : demo.ResetFromPanel);
@@ -232,6 +232,7 @@ public sealed partial class NavigationPanel : MonoBehaviour
         focusFeed.enabled = live;
         focusUnavailable.enabled = !live;
         if (ReviewOpen) RefreshReview();
+        if (spatial && !RegistrationPageOpen) RefreshToolOverlayControls();
         for (int i = 0; i < displays.Length; i++) Selected(displays[i], i == (int)display);
         Selected(models[0], !modified);
         Selected(models[1], modified);
@@ -263,7 +264,8 @@ public sealed partial class NavigationPanel : MonoBehaviour
             {
                 Assign(compactAnatomy,$"{display} X-Ray  ·  {radiusMm:0} mm" + (demo.IllustrativeShellVisible ? "  ·  Generic head (unregistered)" + (display == AnatomyDisplay.Local && demo.ViewCutawayEnabled ? "  ·  View cutaway" : "") : demo.CtContextVisible ? "  ·  Cropped P002 CT layers" : ""));
             }
-            Assign(compactHelpful,details);
+            Assign(compactHelpful,spatial && demo.HasConfirmedToolFit && compactLayout.gameObject.activeSelf
+                ? demo.ToolOverlayStatus + "\n" + details : details);
         }
     }
 

@@ -1,0 +1,128 @@
+{
+  "source_handoff_sha256": "a4bc33a731e085ff816ba1c0261f6d7522c9eb659b959138ebbe8801256734bf",
+  "source_frame": "Assembly_LPS_RH_mm",
+  "output_frame": "P002 model-local Unity metres",
+  "assembly_mm_to_p002_model_m": [
+    [
+      0.0008574929257125442,
+      -0.0005144957554275264,
+      -3.2368285245694684e-20,
+      -0.05401200557466709
+    ],
+    [
+      -0.00030304576336566316,
+      -0.0005050762722761053,
+      0.0008081220356417686,
+      -0.0286390084105684
+    ],
+    [
+      0.0004157753572051421,
+      0.000692958928675237,
+      0.0005890150893739514,
+      -0.11484266995841355
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "parts": {
+    "base-tool/base.stl": {
+      "resource": "PrintedBaseP002",
+      "source_sha256": "f21508c4553ace8d7323ece498566f1551e32887055109bb51ac5dc82835c933",
+      "resource_sha256": "11b8f5e1895976893318e493fd7e8c377c606bba761a7243bd497e5391bfce46",
+      "vertices": 1983,
+      "triangles": 4006,
+      "bounds_model_m": [
+        [
+          -0.1749185025691986,
+          -0.20642586052417755,
+          -0.11484266817569733
+        ],
+        [
+          0.11319911479949951,
+          0.017000002786517143,
+          0.1388104408979416
+        ]
+      ]
+    },
+    "candidate/head-shell-left.stl": {
+      "resource": "PrintedHeadLeftP002",
+      "source_sha256": "0eba3fa4ff0d59d4946cbd82c49639a4090b30cae9ac635da642bd8525675fd4",
+      "resource_sha256": "66cf4737b4dda706040cdfc63e5c1c226c38838c8c58add5a8ccd731edd5e228",
+      "vertices": 108256,
+      "triangles": 216604,
+      "bounds_model_m": [
+        [
+          -0.07696212828159332,
+          -0.15388047695159912,
+          -0.019252127036452293
+        ],
+        [
+          0.040960293263196945,
+          0.08722273260354996,
+          0.19088073074817657
+        ]
+      ]
+    },
+    "candidate/head-shell-right.stl": {
+      "resource": "PrintedHeadRightP002",
+      "source_sha256": "6264c39c80b8bc1f1035b72945bf0c62c6f2ec7cbc15528ba595a0fb45ec15cc",
+      "resource_sha256": "d669625e67ef2dc12f2a16fc026e8ef7ad8894376c260ff78b5ab6e55c742b0b",
+      "vertices": 106780,
+      "triangles": 213676,
+      "bounds_model_m": [
+        [
+          -0.10988985747098923,
+          -0.14369814097881317,
+          -0.021913088858127594
+        ],
+        [
+          0.010090547613799572,
+          0.09098049253225327,
+          0.18277311325073242
+        ]
+      ]
+    },
+    "candidate/insert-left.stl": {
+      "resource": "PrintedInsertLeftP002",
+      "source_sha256": "01654558c2a0e02bd927726b0913ad5c9bdbfc64b65c94295fd55cd27d31a05a",
+      "resource_sha256": "179b49e025c2afe9c0e1ff9446ee24944aa494e400d4bc2c3c9cec777bf676a8",
+      "vertices": 65622,
+      "triangles": 131352,
+      "bounds_model_m": [
+        [
+          -0.024000003933906555,
+          -0.024000005796551704,
+          -0.004000004846602678
+        ],
+        [
+          3.925291203188408e-09,
+          0.024000007659196854,
+          0.03600000590085983
+        ]
+      ]
+    },
+    "candidate/insert-right.stl": {
+      "resource": "PrintedInsertRightP002",
+      "source_sha256": "d9dbfecd26d705a1d3a46f28db0834f98100a4f01f924e543e8f26a36b74a426",
+      "resource_sha256": "37a510739d11365174e0ec6fb78bbd0704115943a35d9e006e5d999887067362",
+      "vertices": 62793,
+      "triangles": 125618,
+      "bounds_model_m": [
+        [
+          -3.925291203188408e-09,
+          -0.024000005796551704,
+          -0.004000004846602678
+        ],
+        [
+          0.024000003933906555,
+          0.024000007659196854,
+          0.03600000590085983
+        ]
+      ]
+    }
+  }
+}

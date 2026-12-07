@@ -9,7 +9,7 @@ using CommonUsages = UnityEngine.XR.CommonUsages;
 using UnityEngine.XR;
 using UnityEngine.XR.ARFoundation;
 
-public sealed class EndoscopeDemo : MonoBehaviour
+public sealed partial class EndoscopeDemo : MonoBehaviour
 {
     const int InternalLayer = 8;
     [SerializeField] ScopeDimensions simulationScope = ScopeDimensions.SimulationDefaults();
@@ -240,6 +240,9 @@ public sealed class EndoscopeDemo : MonoBehaviour
 
     void TrackHead()
     {
+        // The mounted tool follows the grip even when a headset pose sample is unavailable.
+        RefreshToolBeforeRender();
+
         Vector3 position;
         Quaternion orientation;
         if (InputSystem.GetDevice<XRHMD>() is XRHMD hmd && hmd.isTracked.isPressed)
@@ -263,7 +266,7 @@ public sealed class EndoscopeDemo : MonoBehaviour
             patientRoot.SetPositionAndRotation(position + anchorRotation * new Vector3(-.145f,.018f,.52f),
                 anchorRotation * Quaternion.Euler(0,-70,0));
         xrPanel.SetPositionAndRotation(position + anchorRotation * new Vector3(0,-.025f,.64f), anchorRotation);
-        patientRoot.gameObject.SetActive(true);
+        patientRoot.gameObject.SetActive(!FittingTool && (!expiredFileAlignment || IsEditingManikinAlignment));
         xrPanel.gameObject.SetActive(true);
         placed = true;
         repositionPanel = false;
@@ -272,7 +275,13 @@ public sealed class EndoscopeDemo : MonoBehaviour
     void Update()
     {
         if (motion == null) return;
-        if (xrMode) ReadXRControls();
+        if (xrMode)
+        {
+            if (ProcessBaseRegistration() || ReadToolAlignmentControls()) return;
+            ReadXRControls();
+            if (FittingTool || IsEditingManikinAlignment) return;
+        }
+        if (IsEditingManikinAlignment) { navigation.RefreshManikinRegistrationPage(); return; }
         if (Keyboard.current is Keyboard keyboard) ReadKeyboard(keyboard);
         if (!xrMode) ReadDesktopView();
         if (physicalRequested) UpdateTracking();
@@ -298,7 +307,7 @@ public sealed class EndoscopeDemo : MonoBehaviour
         previousPhysical = activate; previousReload = reload; previousWindow = grip; previousInternal = internalView;
         previousModel = swap; previousReset = reset;
         bool usingPanel = questPointer.Process(aim);
-        if (!physicalRequested && !usingPanel && !modifier && !navigation.ReviewOpen) Move(stick,aim);
+        if (!FittingTool && !physicalRequested && !usingPanel && !modifier && !navigation.ReviewOpen) Move(stick,aim);
     }
 
     static bool Pressed(XRController device, string control) => device?.TryGetChildControl<ButtonControl>(control)?.isPressed ?? false;
@@ -352,7 +361,7 @@ public sealed class EndoscopeDemo : MonoBehaviour
             calibrationLabel = loadedCalibration.synthetic ? "SIMULATION ONLY calibration" : "Measured calibration loaded; session registration required";
             return true;
         }
-        catch (Exception error) when (error is IOException || error is UnauthorizedAccessException || error is ArgumentException)
+        catch (Exception error) when (error is IOException || error is InvalidDataException || error is UnauthorizedAccessException || error is ArgumentException)
         {
             loadedCalibration = null;
             if (fovOverrideSource == "Measured calibration") ResetLensFov();
@@ -363,9 +372,12 @@ public sealed class EndoscopeDemo : MonoBehaviour
 
     void TogglePhysical()
     {
+        if (IsEditingManikinAlignment) return;
         if (physicalRequested)
         {
+            if (baseMethod != BaseMethod.None) ClearBaseSession();
             physicalRequested = false;
+            expiredFileAlignment = false;
             tracked.InvalidateRegistration();
             calibrationLabel = loadedCalibration == null ? "No physical calibration loaded" :
                 loadedCalibration.synthetic ? "SIMULATION ONLY calibration" : "Measured calibration loaded; session registration required";
@@ -377,12 +389,25 @@ public sealed class EndoscopeDemo : MonoBehaviour
 
     void RegisterPhysical()
     {
+        if (IsEditingManikinAlignment) return;
+        if (baseMethod != BaseMethod.None) ClearBaseSession();
         // A reload is itself an explicit registration action. Never retain the old registration
         // when the requested file becomes missing, invalid, or synthetic.
         tracked.InvalidateRegistration();
-        if (!LoadCalibration()) { status = calibrationLabel; return; }
-        if (loadedCalibration.synthetic) { status = calibrationLabel + "; physical activation refused"; return; }
+        if (!LoadCalibration() || loadedCalibration.synthetic)
+        {
+            status = calibrationLabel;
+            if (physicalRequested)
+            {
+                expiredFileAlignment = true;
+                patientRoot.gameObject.SetActive(false);
+            }
+            return;
+        }
         tracked.Activate(loadedCalibration);
+        expiredFileAlignment = false;
+        placed = true;
+        patientRoot.gameObject.SetActive(true);
         calibrationLabel = "Measured calibration activated this session";
         physicalRequested = true;
         Pose patientPose = loadedCalibration.PatientPose;
@@ -398,7 +423,7 @@ public sealed class EndoscopeDemo : MonoBehaviour
         modelChangeFeedback = "";
         simulationBlocked = false;
         review.ClearTrail();
-        if (xrMode) placed = false;
+        if (xrMode && baseMethod == BaseMethod.None) placed = false;
         status = "Simulation reset";
     }
 
@@ -406,14 +431,8 @@ public sealed class EndoscopeDemo : MonoBehaviour
     {
         if (!tracked.Active) { status = "REGISTRATION REQUIRED: reload current calibration (C / Y+B)"; return; }
         var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
-        bool valid = right.isValid && right.TryGetFeatureValue(CommonUsages.isTracked,out bool isTracked) && isTracked &&
-            right.TryGetFeatureValue(CommonUsages.trackingState,out InputTrackingState trackingState) &&
-            (trackingState & (InputTrackingState.Position|InputTrackingState.Rotation)) == (InputTrackingState.Position|InputTrackingState.Rotation);
-        Vector3 position = Vector3.zero;
-        Quaternion rotation = Quaternion.identity;
-        valid = valid && right.TryGetFeatureValue(CommonUsages.devicePosition,out position) && right.TryGetFeatureValue(CommonUsages.deviceRotation,out rotation);
-        // This app uses raw XR world coordinates for both the viewer and controller.
-        tracked.Observe(new Pose(position,rotation),valid);
+        bool valid = TryGripPose(right, out Pose pose);
+        tracked.Observe(pose, valid);
         if (!tracked.HasPose) { status = "TRACKING LOST: live scope, portal and tip feed hidden"; return; }
         if (Time.unscaledTime >= nextBoundaryCheck)
         {
@@ -566,7 +585,7 @@ public sealed class EndoscopeDemo : MonoBehaviour
     public float LensLight => lensLight;
     public bool HasMeasuredFov => loadedCalibration != null && !loadedCalibration.synthetic;
     public string LensFovSource => fovOverrideSource ??
-        (physicalRequested && tracked.Calibration != null ? "Measured calibration" : "Virtual default");
+        (physicalRequested && HasMeasuredFov ? "Measured calibration" : "Virtual default");
     public void SetLensFov(float degrees)
     {
         overrideFov = Mathf.Clamp(degrees,45,110);
@@ -779,9 +798,13 @@ public sealed class EndoscopeDemo : MonoBehaviour
     void OnApplicationPause(bool paused) { if (paused) InvalidatePhysicalRegistration(); }
     void InvalidatePhysicalRegistration()
     {
+        if (FittingTool) CloseToolAlignment();
+        ClearBaseSession();
         tracked.InvalidateRegistration();
         if (physicalRequested)
         {
+            expiredFileAlignment = true;
+            patientRoot.gameObject.SetActive(false);
             calibrationLabel = "Tracking origin/session changed; registration required";
             status = "Tracking origin/session changed: re-registration required";
         }

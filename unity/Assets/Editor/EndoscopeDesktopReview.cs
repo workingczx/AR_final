@@ -315,6 +315,7 @@ public static class EndoscopeDesktopReview
                     Control<Button>("Switch to Research").onClick.Invoke();
                     Require(Control<Button>("Switch to Demo").gameObject.activeInHierarchy,
                         "Research Mode restores the full navigation controls");
+                    ManikinRegistrationPlayReview.Run(demo,Require);
                     Finish(null); break;
             }
         }
