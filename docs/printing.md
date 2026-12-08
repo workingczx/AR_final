@@ -2,6 +2,10 @@
 
 This produces a **geometry-checked candidate for a regional training insert**, not a physically validated print or a full head/manikin. Printer selection, material, supports, scope fit, landmark measurement, and headset alignment remain pending. It uses the baseline P002 anatomy; the demo's synthetic modified wall is not incorporated.
 
+## Quest 3 right-controller mount
+
+For the 9 mm dummy endoscope, download the [mount print kit](../hardware/quest3-right-controller-mount/quest3-right-controller-mount.zip) or open the [STL and assembly guide](../hardware/quest3-right-controller-mount/README.md). The kit contains one bracket, two assembly diagrams and the controller reference notice. Physical fit and tracking require a bench test.
+
 ## What is being printed
 
 Do not print `collision-baseline.ply` directly. It is a closed boundary around permitted **air**, including artificial label, region-of-interest and scan-crop caps. A solid print of that mesh would fill the passage with plastic.
