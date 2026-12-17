@@ -14,6 +14,17 @@ public sealed partial class EndoscopeDemo
         double now = Time.realtimeSinceStartupAsDouble;
         if (now < nextTrackingDiagnostic) return;
         nextTrackingDiagnostic = now + .05;
+        if (displayFrame == Time.frameCount)
+        {
+            // Paired diagnostics use the exact same timestamp and mount for both poses.
+            string prefix = string.Format(CultureInfo.InvariantCulture,
+                "AR_FILTER,{0:F6},{1},{2},{3},{4},{5},{6:F3},{7:F3}",
+                displayTime,controllerMode,PredictionEnabled ? 1 : 0,measuredDisplay ? "probe" : "visual",
+                displayAvailable ? 1 : 0,controllerFilter.Recovering ? 1 : 0,
+                controllerFilter.AppliedLeadMm,controllerFilter.AppliedLeadDeg);
+            Debug.Log(displayAvailable ? prefix + "," + DiagnosticPose(sampledTip) + "," +
+                DiagnosticPose(displayWorldTip) : prefix);
+        }
 
         var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
         bool valid = TryGripPose(right, out Pose grip);

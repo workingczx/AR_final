@@ -294,6 +294,7 @@ public sealed partial class EndoscopeDemo : MonoBehaviour
         if (Keyboard.current is Keyboard keyboard) ReadKeyboard(keyboard);
         if (!xrMode) ReadDesktopView();
         if (physicalRequested) UpdateTracking();
+        else if (xrMode && toolFit.HasConfirmedFit) SampleFittedOverlay();
         UpdatePose();
     }
 
@@ -442,6 +443,7 @@ public sealed partial class EndoscopeDemo : MonoBehaviour
         var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
         bool valid = TryGripPose(right, out Pose pose);
         tracked.Observe(pose, valid);
+        SampleControllerDisplay(pose,tracked.HasPose,tracked.Calibration);
         if (!tracked.HasPose) { status = "TRACKING LOST: live scope, portal and tip feed hidden"; return; }
         if (Time.unscaledTime >= nextBoundaryCheck)
         {
@@ -461,9 +463,11 @@ public sealed partial class EndoscopeDemo : MonoBehaviour
 
     void UpdatePose()
     {
-        bool live = !physicalRequested || (tracked.Active && tracked.HasPose);
+        bool live = !physicalRequested || (tracked.Active && tracked.HasPose &&
+            (!xrMode || (displayFrame == Time.frameCount && displayAvailable)));
         ScopeDimensions dimensions = physicalRequested && tracked.Calibration != null ? tracked.Calibration.scope : motion.Dimensions;
-        Pose tip = physicalRequested && live ? tracked.Calibration.PatientTip(tracked.WorldTip) : new Pose(motion.Tip,motion.Rotation);
+        Pose observed = physicalRequested && live ? tracked.Calibration.PatientTip(tracked.WorldTip) : new Pose(motion.Tip,motion.Rotation);
+        Pose tip = physicalRequested && live && xrMode ? tracked.Calibration.PatientTip(displayWorldTip) : observed;
         hasPatientTip = live;
         lastPatientTip = tip.position;
         Vector3 forward = tip.rotation * Vector3.forward;
@@ -566,7 +570,7 @@ public sealed partial class EndoscopeDemo : MonoBehaviour
         if (!clearanceAvailable) shaftClearance = float.NaN;
         else if (Time.unscaledTime >= nextClearanceSample || float.IsNaN(shaftClearance))
         {
-            shaftClearance = ScopeMotion.ClearanceLowerBound(patient.Walls,tip,dimensions);
+            shaftClearance = ScopeMotion.ClearanceLowerBound(patient.Walls,observed,dimensions);
             nextClearanceSample = Time.unscaledTime + .15f;
         }
         string clearanceText = float.IsNaN(shaftClearance) ? "Unavailable" :
@@ -807,6 +811,7 @@ public sealed partial class EndoscopeDemo : MonoBehaviour
     void OnApplicationPause(bool paused) { if (paused) InvalidatePhysicalRegistration(); }
     void InvalidatePhysicalRegistration()
     {
+        ResetControllerDisplay();
         ResetAutoHead();
         if (FittingTool) CloseToolAlignment();
         ClearBaseSession();

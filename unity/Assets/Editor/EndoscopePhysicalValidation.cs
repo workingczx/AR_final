@@ -14,6 +14,7 @@ public static class EndoscopePhysicalValidation
         ValidateSimulationInput();
         ValidateViews();
         ValidateTracking();
+        ScopePoseFilterValidation.Run();
         ValidateTopology();
         Debug.Log("Physical workflow validation passed: transforms, calibration, independent views, observed pose, tracking loss, registration invalidation, and mesh topology.");
     }

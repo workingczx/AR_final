@@ -99,6 +99,7 @@ public sealed partial class EndoscopeDemo
             child.forceRenderingOff = true;
             temporarilyHidden.Add(child);
         }
+        ResetControllerDisplay();
         baseStep = step;
         WriteHybridState();
         baseNotice = "";

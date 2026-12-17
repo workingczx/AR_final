@@ -10,7 +10,7 @@ public sealed partial class NavigationPanel
     RectTransform toolFitLayout, previousToolFitScreen;
     RectTransform reviewBackground;
     Text activeManikinAlignment;
-    Button frontPose, depthFollow;
+    Button frontPose, depthFollow, controllerFilterButton, predictionButton;
     Button beginManual, beginLandmarks, fitProbe, undoLandmark, cancelAlignment, confirmAlignment;
     Button fileTracking, reloadCalibration;
     Text toolFitTitle, toolFitMessage, fitFirstHeading, fitFirstHelp, fitFineHeading, fitFineHelp, fitFinishHelp;
@@ -215,7 +215,10 @@ public sealed partial class NavigationPanel
             672,428,548,55,19,Ink,false,TextAnchor.UpperLeft);
 
         Panel("Registration status divider",672,492,548,1,ButtonFace);
-        registrationStatus = Label("",672,503,548,122,20,Cyan,false,TextAnchor.UpperLeft);
+        registrationStatus = Label("",672,498,548,84,18,Cyan,false,TextAnchor.UpperLeft);
+        controllerFilterButton = Button("Filter",672,584,254,39,demo.CycleControllerFilter);
+        predictionButton = Button("Lead",940,584,280,39,demo.ToggleControllerPrediction);
+        Caption(controllerFilterButton).fontSize = Caption(predictionButton).fontSize = 18;
         fitProbe = Button("Fit tool",672,631,121,43,demo.FitManikinProbe);
         undoLandmark = Button("Undo",802,631,113,43,demo.UndoManikinLandmark);
         cancelAlignment = Button("Cancel",924,631,127,43,demo.CancelManikinAlignment);
@@ -242,6 +245,10 @@ public sealed partial class NavigationPanel
         Assign(activeManikinAlignment,demo.ActiveManikinAlignmentLabel);
         Assign(registrationStatus,demo.ManikinAlignmentStatus);
         bool editing = demo.IsEditingManikinAlignment;
+        Assign(Caption(controllerFilterButton),"Filter · " + demo.ControllerFilterLabel);
+        Assign(Caption(predictionButton),demo.PredictionEnabled ? "Lead · 8 ms max" : "Lead · Off");
+        controllerFilterButton.interactable = !editing;
+        predictionButton.interactable = !editing && demo.PredictionAvailable;
         beginManual.interactable = beginLandmarks.interactable = !editing;
         if (frontPose!=null)
         {

@@ -67,6 +67,7 @@ public sealed partial class EndoscopeDemo
 
         if (toolFit.HasConfirmedFit) toolFit.Recheck(rightPose, leftPose);
         else toolFit.BeginFit(rightPose, leftPose);
+        ResetControllerDisplay();
         overlayRightPose = rightPose;
         overlayTrackingLive = true;
         fitSaveStatus = "";
@@ -167,6 +168,13 @@ public sealed partial class EndoscopeDemo
             bool clutch = ReadButton(left, CommonUsages.triggerButton);
             // Update is baseline-relative, so Update and this late matched-pose sample are idempotent.
             toolFit.Update(rightPose, haveRight, leftPose, haveLeft, clutch);
+        }
+        // Calibration and landmark acquisition always use the current measured grip.
+        // During navigation reuse the same sample as the camera, once per frame.
+        if (!FittingTool && !IsEditingManikinAlignment)
+        {
+            haveRight &= displayFrame == Time.frameCount && displayAvailable;
+            rightPose = displayGrip;
         }
         UpdateToolOverlayTracking(rightPose, haveRight);
     }

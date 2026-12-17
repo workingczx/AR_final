@@ -6,6 +6,18 @@ The bundled NasalSeg P002 case uses an illustrative outer head shell. The modifi
 
 [Run the simulator](#run-the-simulator) · [Set up Quest hybrid registration](#run-hybrid-registration-on-quest) · [Test without a headset](#offline-verification)
 
+## Test right-controller stabilization
+
+The latest `headnew` update adds **One Euro**, **Kalman** and **Raw** display modes for the right-controller tool. Both filters smooth position and rotation at the endoscope tip. Optional **Lead** compensates for some filter lag. If tracking drops out, the live tool hides until measurements return.
+
+1. **Without a headset**, open `unity/` and run **Endoscope → Validate controller filters** in Unity. The checks use simulated input at 72, 90 and 120 Hz.
+2. **With a headset**, build the current branch using **Endoscope → Build Quest 3 APK** for an overlay-only test. Confirm **Fit tool / move bracket** with **X**, close it with **Y**, then open **Register manikin → Filter**. Start with One Euro and Lead off. Compare with Raw and Kalman using the same mount.
+3. **With a calibrated probe**, use the hybrid workflow below to test the tracked camera and see-through window. Calibration, landmark capture and boundary feedback retain the raw measurements.
+
+[Controller test guide, log capture and synthetic results](docs/controller-tracking.md) · [Paired jitter report](tools/controller_report.py) · [Filter implementation](unity/Assets/Scripts/ScopePoseFilter.cs)
+
+The controller-only overlay test works with the bundled mount and dummy. It does not require the local nasal insert or a depth monitor. Physical tracking accuracy and latency still need headset measurements.
+
 ## What's new in `headnew` — December 17, 2026
 
 This branch adds **live depth tracking for a printed P002 head** to the existing controller and base registration workflow. The goal is to keep the virtual nose, CT anatomy and base aligned with the print as the observer changes viewpoint or slowly turns the entire assembly on a level table.
