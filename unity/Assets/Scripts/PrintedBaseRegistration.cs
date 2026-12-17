@@ -234,6 +234,7 @@ public sealed class PrintedBaseRegistrationSession
     public Pose PatientToWorld { get; private set; } = Pose.identity;
     public float FitRmsMm { get; private set; } = float.NaN;
     public float B4ErrorMm { get; private set; } = float.NaN;
+    public Vector3[] CapturedWorldPoints => count == 4 ? (Vector3[])measuredWorldMetres.Clone() : null;
     public float[] FitResidualsMm => fitResidualsMm == null ? null : (float[])fitResidualsMm.Clone();
 
     /// <summary>Records the next landmark in order B1, B2, B3, then held-out B4.</summary>

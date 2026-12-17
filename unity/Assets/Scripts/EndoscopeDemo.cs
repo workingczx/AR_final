@@ -263,8 +263,16 @@ public sealed partial class EndoscopeDemo : MonoBehaviour
         if (forward.sqrMagnitude < .5f) return;
         var anchorRotation = Quaternion.LookRotation(forward, Vector3.up);
         if (!placed && !physicalRequested)
-            patientRoot.SetPositionAndRotation(position + anchorRotation * new Vector3(-.145f,.018f,.52f),
+        {
+            if (HybridBuild)
+            {
+                Vector3 center = position + anchorRotation * new Vector3(-.145f,-.28f,.52f);
+                Quaternion face = FaceRotation(Vector3.ProjectOnPlane(position-center,Vector3.up).normalized);
+                patientRoot.SetPositionAndRotation(center-face*PrintedBaseLandmarks.BaseCenterLocal,face);
+            }
+            else patientRoot.SetPositionAndRotation(position + anchorRotation * new Vector3(-.145f,.018f,.52f),
                 anchorRotation * Quaternion.Euler(0,-70,0));
+        }
         xrPanel.SetPositionAndRotation(position + anchorRotation * new Vector3(0,-.025f,.64f), anchorRotation);
         patientRoot.gameObject.SetActive(!FittingTool && (!expiredFileAlignment || IsEditingManikinAlignment));
         xrPanel.gameObject.SetActive(true);
@@ -275,6 +283,7 @@ public sealed partial class EndoscopeDemo : MonoBehaviour
     void Update()
     {
         if (motion == null) return;
+        UpdateAutoHead();
         if (xrMode)
         {
             if (ProcessBaseRegistration() || ReadToolAlignmentControls()) return;
@@ -798,6 +807,7 @@ public sealed partial class EndoscopeDemo : MonoBehaviour
     void OnApplicationPause(bool paused) { if (paused) InvalidatePhysicalRegistration(); }
     void InvalidatePhysicalRegistration()
     {
+        ResetAutoHead();
         if (FittingTool) CloseToolAlignment();
         ClearBaseSession();
         tracked.InvalidateRegistration();

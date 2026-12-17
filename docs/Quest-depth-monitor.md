@@ -1,0 +1,12 @@
+# Quest tabletop alignment preview
+
+This experimental course demo uses live environment depth in the dedicated **Virtual Endoscope Auto Registration** APK. The headset records the latest depth texture and camera pose. A USB-connected Mac computes a candidate for the stationary P002 printed assembly, including both nasal inserts. The controller remains available. The system does not continuously follow a moving head.
+
+1. Open the dedicated app on the headset, allow spatial data, and connect a single USB debugging device. For a rebuild, use Unity’s **Endoscope → Build Quest automatic head registration APK**. The package is `org.coursedemo.virtualendoscope.autoreg`.
+2. Double-click **Monitor-Quest.command** in the repository root. The default run lasts up to five minutes or until one preview is sent. For observation only, run `./Monitor-Quest.command --dry-run` in Terminal. Ctrl+C stops monitoring. The launcher uses the local ct_update Python environment and Unity Android SDK. Override with QUEST_PYTHON and ADB as needed. Python requires numpy, scipy and open3d (tested with 0.20.0).
+3. Keep the base flat on a clear table. Center the head and its base, about 45–65 cm away. Hold still for at least six seconds. When the monitor accepts a first view, move sideways about 15 cm and hold the second view. Avoid recentering or moving the print. Restart the monitor after a reset.
+4. Only confirm a draft after visually checking the nose and several base landmarks from different angles. If uncertain, cancel and use the existing manual or four-landmark workflow. The monitor writes the latest evaluated fit to a timestamped directory in ~/Library/Logs/AR-Sinus-Surgery. It does not archive raw depth in that directory.
+
+The Mac converts the depth texture to Unity metres, filters out the table and nearby objects, and fits the upright printed mesh across 24 initial headings. Each view must have a unique orientation, at least 65% of measured points within 5 mm of the mesh, inlier RMS at most 5 mm and at least 65% visibility agreement within 20 mm. Two views at least 6 cm apart must agree within 10 mm and 5 degrees. These are experimental screening thresholds. Surface residuals do not measure target registration error at the scope tip. Live Quest 3S tests showed ambiguous headings and the system withheld the preview. No physical accuracy claim is justified. For a course demo only.
+
+Run `python tools/verify_tabletop_head.py` for deterministic synthetic and decoding checks. Use a real independent reference to evaluate physical alignment.

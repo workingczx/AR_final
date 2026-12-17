@@ -36,6 +36,7 @@ htmlcov/
 # Unity regenerates these; existing tracked baseline builds are unaffected.
 /unity/[Ll]ibrary/
 /unity/[Tt]emp/
+/unity/.utmp/
 /unity/[Oo]bj/
 /unity/[Ll]ogs/
 /unity/[Uu]serSettings/

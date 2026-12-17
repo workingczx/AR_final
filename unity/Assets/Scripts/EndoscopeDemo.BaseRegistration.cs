@@ -27,7 +27,7 @@ public sealed partial class EndoscopeDemo
     public bool CanCaptureManikinLandmark => baseStep == BaseStep.Landmarks && basePoints.Count < 4 ||
                                             baseStep == BaseStep.Pivot && !probePivot.Checked;
     public bool CanConfirmManikinAlignment => baseStep == BaseStep.Manual ||
-        baseStep == BaseStep.Landmarks && basePoints.Count == 4 || baseStep == BaseStep.Pivot && probePivot.Checked;
+        baseStep == BaseStep.Landmarks && basePoints.Count == 4 && HybridLandmarksOK || baseStep == BaseStep.Pivot && probePivot.Checked;
     string ScopeTrackingLabel => physicalRequested && tracked.Active ? "tracked tip" : "simulated tip";
     public string ActiveManikinAlignmentLabel => baseMethod == BaseMethod.ByEye ? "BY EYE   " + ScopeTrackingLabel :
         baseMethod == BaseMethod.Probe ? "PROBE MEASURED   " + activeDetails + " · " + ScopeTrackingLabel :
@@ -51,12 +51,14 @@ public sealed partial class EndoscopeDemo
                         $"Tip calibration {probePivot.Count + 1}/4: keep the tip in one recess.\nTilt about two axes. Right trigger records.";
                     break;
                 case BaseStep.Landmarks:
-                    step = basePoints.Count == 4 ? $"B4 independent error: {basePoints.B4ErrorMm:F1} mm.\nConfirm this alignment, or Undo to repeat." :
+                    step = basePoints.Count == 4 && !HybridLandmarksOK ?
+                        $"Check failed: RMS {basePoints.FitRmsMm:F1}, B4 {basePoints.B4ErrorMm:F1} mm.\nCheck level and point order. Undo and recapture." :
+                        basePoints.Count == 4 ? $"B4 independent error: {basePoints.B4ErrorMm:F1} mm.\nConfirm this alignment, or Undo to repeat." :
                         basePoints.Count == 3 ? $"B1–B3 fitted (RMS {basePoints.FitRmsMm:F1} mm).\nTouch B4 and press the right trigger." :
                         $"Touch B{basePoints.Count + 1} and press the right trigger.\nKeep the calibrated tip in the recess.";
                     break;
                 default:
-                    step = baseMethod == BaseMethod.None ? "Choose an alignment method." : "The base, head and insert share this session pose.";
+                    step = baseMethod == BaseMethod.None ? "Choose an alignment method." : HybridBuild ? DepthLabel : "The base, head and insert share this session pose.";
                     break;
             }
             return string.IsNullOrEmpty(baseNotice) ? step : baseNotice + "\n" + step;
@@ -98,6 +100,7 @@ public sealed partial class EndoscopeDemo
             temporarilyHidden.Add(child);
         }
         baseStep = step;
+        WriteHybridState();
         baseNotice = "";
         grippingBase = false;
         basePoints.Reset();
@@ -200,13 +203,17 @@ public sealed partial class EndoscopeDemo
         if (baseStep == BaseStep.Pivot)
         {
             if (probePivot.Record(grip, out string reason))
+            {
+                LogTrackingCapture(grip);
                 baseNotice = probePivot.Checked ? "" : $"Recorded tip sample {probePivot.Count}.";
+            }
             else baseNotice = reason;
             return;
         }
         if (!GetProbe(out Pose probe)) { baseStep = BaseStep.NeedProbe; return; }
         Vector3 tip = grip.position + grip.rotation * probe.position;
         if (!basePoints.Record(tip, out string message)) { baseNotice = message; return; }
+        LogTrackingCapture(grip);
         baseNotice = $"Recorded B{basePoints.Count}.";
         RefreshLandmarkPreview();
     }
@@ -262,6 +269,9 @@ public sealed partial class EndoscopeDemo
             printedBase.SetGuide(true, 0);
             return;
         }
+        confirmedDatums = baseStep==BaseStep.Landmarks ? basePoints.CapturedWorldPoints : null;
+        confirmedB4 = confirmedDatums!=null ? basePoints.B4ErrorMm : 0;
+        confirmedRms = confirmedDatums!=null ? basePoints.FitRmsMm : 0;
         baseMethod = baseStep == BaseStep.Manual ? BaseMethod.ByEye : BaseMethod.Probe;
         activeDetails = baseMethod == BaseMethod.ByEye ? "Manual overlay" :
             $"B4 check {basePoints.B4ErrorMm:F1} mm";
@@ -289,6 +299,7 @@ public sealed partial class EndoscopeDemo
         calibrationLabel = ActiveManikinAlignmentLabel;
         baseNotice = physicalRequested ? "Tracked scope enabled." : "Base placed. Scope motion is simulated.";
         status = calibrationLabel;
+        WriteHybridState();
         navigation.RefreshManikinRegistrationPage();
     }
 
@@ -308,6 +319,7 @@ public sealed partial class EndoscopeDemo
         patientRoot.gameObject.SetActive(previousVisible);
         RestoreNormalRenderers();
         printedBase.SetGuide(baseMethod != BaseMethod.None, -1);
+        WriteHybridState();
         baseNotice = "Draft cancelled.";
         navigation.RefreshManikinRegistrationPage();
     }
@@ -358,6 +370,8 @@ public sealed partial class EndoscopeDemo
         if (IsEditingManikinAlignment) CancelManikinAlignment();
         if (baseMethod == BaseMethod.None) return;
         baseMethod = BaseMethod.None;
+        confirmedDatums=null;
+        WriteHybridState();
         activeDetails = "";
         baseNotice = "Tracking origin changed. Align the printed base again.";
         printedBase.SetGuide(false, -1);

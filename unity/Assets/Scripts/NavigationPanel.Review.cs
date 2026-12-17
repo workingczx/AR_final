@@ -10,6 +10,7 @@ public sealed partial class NavigationPanel
     RectTransform toolFitLayout, previousToolFitScreen;
     RectTransform reviewBackground;
     Text activeManikinAlignment;
+    Button frontPose, depthFollow;
     Button beginManual, beginLandmarks, fitProbe, undoLandmark, cancelAlignment, confirmAlignment;
     Button fileTracking, reloadCalibration;
     Text toolFitTitle, toolFitMessage, fitFirstHeading, fitFirstHelp, fitFineHeading, fitFineHelp, fitFinishHelp;
@@ -198,10 +199,18 @@ public sealed partial class NavigationPanel
 
         beginManual = Button("Align by eye",672,254,254,44,demo.BeginManualManikinAlignment);
         beginLandmarks = Button("Probe landmarks",940,254,280,44,demo.BeginLandmarkManikinAlignment);
+        if (demo.HybridBuild)
+        {
+            frontPose = Button("Face me",672,308,254,40,demo.FacePrintTowardMe);
+            depthFollow = Button("Depth follow: ON",940,308,280,40,demo.ToggleDepthFollow);
+            Label("Align by eye: right grip moves or turns the whole print.\nFace me: point the nose toward you. Confirm to follow.",672,352,548,50,18,Ink,false,TextAnchor.UpperLeft);
+        }
+        else {
         Label("By eye",672,310,548,25,19,Ink,true);
         Label("Hold the right grip and move or turn the controller.\nRelease and compare the print from the front and side.",
             672,338,548,55,19,Ink,false,TextAnchor.UpperLeft);
-        Label("With the probe",672,400,548,25,19,Ink,true);
+        }
+        Label(demo.HybridBuild ? "Hybrid · probe B1–B4, then follow depth via USB" : "With the probe",672,400,548,25,19,Ink,true);
         Label("Seat the tip on B1, B2, then B3. Squeeze the right trigger\naway from the panel at each point. Use B4 to check the fit.",
             672,428,548,55,19,Ink,false,TextAnchor.UpperLeft);
 
@@ -234,6 +243,12 @@ public sealed partial class NavigationPanel
         Assign(registrationStatus,demo.ManikinAlignmentStatus);
         bool editing = demo.IsEditingManikinAlignment;
         beginManual.interactable = beginLandmarks.interactable = !editing;
+        if (frontPose!=null)
+        {
+            frontPose.interactable=demo.ManualDraft;
+            depthFollow.interactable=!editing;
+            Assign(Caption(depthFollow),demo.FollowingDepth ? "Depth follow: ON" : "Depth follow: OFF");
+        }
         fitProbe.interactable = !editing || demo.NeedsManikinProbeFit;
         undoLandmark.interactable = demo.CanUndoManikinLandmark;
         cancelAlignment.interactable = editing;

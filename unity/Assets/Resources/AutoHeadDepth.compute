@@ -1,0 +1,12 @@
+#pragma kernel Capture
+Texture2DArray<float> _Depth;
+RWStructuredBuffer<float> _Samples;
+int _Width, _Height, _Step, _Columns, _Rows;
+[numthreads(8,8,1)]
+void Capture(uint3 index : SV_DispatchThreadID)
+{
+    if (index.x >= (uint)_Columns || index.y >= (uint)_Rows) return;
+    uint x = min(index.x * _Step + _Step / 2, (uint)_Width - 1);
+    uint y = min(index.y * _Step + _Step / 2, (uint)_Height - 1);
+    _Samples[index.y * _Columns + index.x] = _Depth.Load(int4(x,y,0,0));
+}

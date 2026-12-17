@@ -1,0 +1,4 @@
+# Quest depth registration and synthetic checks, Python 3.10
+numpy>=1.26,<2
+scipy>=1.11,<2
+open3d>=0.19,<0.21
