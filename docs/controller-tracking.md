@@ -2,6 +2,10 @@
 
 The filter runs on the headset. It needs no Mac depth process. Use the same right controller and rigid tool mount for every run. The joystick simulation keeps its original motion and collision checks.
 
+## Quick test with the prebuilt APK
+
+[Download the Quest 3 / 3S test APK](https://github.com/workingczx/AR_final/raw/refs/heads/headnew/builds/VirtualEndoscope-Quest-AutoRegistration.apk) and follow the [USB installation steps](../README.md#download-the-quest-test-apk). Open **Virtual Endoscope Auto Registration** and start at step 3 below. For this overlay test you can skip the Unity build and Mac depth setup.
+
 ## Quick test from a clean clone
 
 1. Check out `headnew` and open `unity/` in Unity 6000.6.10f1 with Android Build Support, SDK, NDK and OpenJDK. Run **Endoscope → Validate controller filters** to test without a headset. Read the Unity Console for results.

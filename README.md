@@ -6,12 +6,31 @@ The bundled NasalSeg P002 case uses an illustrative outer head shell. The modifi
 
 [Run the simulator](#run-the-simulator) · [Set up Quest hybrid registration](#run-hybrid-registration-on-quest) · [Test without a headset](#offline-verification)
 
+## Download the Quest test APK
+
+**[Download Virtual Endoscope Auto Registration for Quest (60.3 MiB)](https://github.com/workingczx/AR_final/raw/refs/heads/headnew/builds/VirtualEndoscope-Quest-AutoRegistration.apk)** · [Controller test guide](docs/controller-tracking.md)
+
+This signed ARM64 development build includes the right-controller filters and hybrid head registration from [`a56139b`](https://github.com/workingczx/AR_final/commit/a56139b801b98ecd9d4cc4641ad9cbb98e1c5e77). You can test the fitted tool overlay without Unity, Python, a separate mesh download or the Mac depth monitor.
+
+1. Download the APK to a computer with Android platform-tools. Enable developer mode on the headset, connect it by USB and accept the USB debugging prompt.
+2. Open a terminal in the download folder. Check that the headset appears as `device` and install or update the app.
+
+   ```bash
+   adb devices
+   adb install -r VirtualEndoscope-Quest-AutoRegistration.apk
+   ```
+
+3. Open **Unknown Sources → Virtual Endoscope Auto Registration**. Allow **Spatial Data** for depth capture. Choose **Fit tool / move bracket**, adjust the overlay, press **X** to confirm and **Y** to close the fitting screen.
+4. Open **Register manikin → Filter**. Compare **One Euro**, **Kalman** and **Raw** with **Lead** off first. Use the [hybrid setup](#run-hybrid-registration-on-quest) for live head tracking with a USB-connected Mac.
+
+If Android reports a signature conflict, keep the existing app and its data until you have backed up any calibration files. The [APK checksum](builds/VirtualEndoscope-Quest-AutoRegistration.apk.sha256) is for verifying the downloaded file.
+
 ## Test right-controller stabilization
 
 The latest `headnew` update adds **One Euro**, **Kalman** and **Raw** display modes for the right-controller tool. Both filters smooth position and rotation at the endoscope tip. Optional **Lead** compensates for some filter lag. If tracking drops out, the live tool hides until measurements return.
 
 1. **Without a headset**, open `unity/` and run **Endoscope → Validate controller filters** in Unity. The checks use simulated input at 72, 90 and 120 Hz.
-2. **With a headset**, build the current branch using **Endoscope → Build Quest 3 APK** for an overlay-only test. Confirm **Fit tool / move bracket** with **X**, close it with **Y**, then open **Register manikin → Filter**. Start with One Euro and Lead off. Compare with Raw and Kalman using the same mount.
+2. **With a headset**, use the [prebuilt APK](#download-the-quest-test-apk) or build the current branch using **Endoscope → Build Quest 3 APK** for an overlay-only test. Confirm **Fit tool / move bracket** with **X**, close it with **Y**, then open **Register manikin → Filter**. Start with One Euro and Lead off. Compare with Raw and Kalman using the same mount.
 3. **With a calibrated probe**, use the hybrid workflow below to test the tracked camera and see-through window. Calibration, landmark capture and boundary feedback retain the raw measurements.
 
 [Controller test guide, log capture and synthetic results](docs/controller-tracking.md) · [Paired jitter report](tools/controller_report.py) · [Filter implementation](unity/Assets/Scripts/ScopePoseFilter.cs)
@@ -30,15 +49,15 @@ This branch adds **live depth tracking for a printed P002 head** to the existing
 | Tracking diagnostics | The app logs controller tracking, probe captures, depth frames and accepted updates. **Depth hold** freezes the last accepted pose when updates stop. |
 | Optional automatic preview | A separate Mac tool compares two views of a stationary print and proposes a draft only when the fits agree. Ambiguous views can produce no preview. |
 
-**Test status.** The dedicated APK was built, installed and launched on a Quest 3S. The Mac received real depth frames. In a synthetic test, moving the observer around a stationary print produced 0° of estimated rotation, and a simulated 90° turn produced 89.3°. **Physical B4 error, alignment at the nose and tracking accuracy during motion still need a complete headset test.** These are course demo tools. Surface residuals do not establish accuracy at the scope tip.
+**Test status.** An earlier build of the registration app was installed and launched on a Quest 3S. The downloadable controller update passed Unity validation and APK signature checks. Its headset evaluation is pending. The Mac received real depth frames. In a synthetic test, moving the observer around a stationary print produced 0° of estimated rotation, and a simulated 90° turn produced 89.3°. **Physical B4 error, alignment at the nose and tracking accuracy during motion still need a complete headset test.** These are course demo tools. Surface residuals do not establish accuracy at the scope tip.
 
 ## Run hybrid registration on Quest
 
 ### 1. Prepare the project and hardware
 
 - Use a Quest with environment depth, two tracked controllers, an authorized USB debugging connection and the matching P002 head, nasal insert and base. For the probe workflow, rigidly mount the probe to the right controller and calibrate its tip. For a first visual test, use manual placement.
-- Install **Unity 6000.6.10f1** with Android Build Support, Android SDK & NDK Tools and OpenJDK. The Mac runs the registration algorithm and must remain connected during live tracking.
-- From a fresh clone, **restore the two local nasal-insert meshes and their Unity metadata** using the [print asset instructions](docs/quest-alignment-assets.md). The repository tracks the base and both head halves. The dedicated APK, depth monitors and full mesh tests also require `PrintedInsertLeftP002.bytes` and `PrintedInsertRightP002.bytes` under `unity/Assets/Resources/`. The standard desktop simulator runs without those local files.
+- For source builds, install **Unity 6000.6.10f1** with Android Build Support, Android SDK & NDK Tools and OpenJDK. With the prebuilt app, point `ADB` at your installed platform-tools executable. The Mac runs the registration algorithm and must remain connected during live tracking.
+- From a fresh clone, **restore the two local nasal-insert meshes and their Unity metadata** using the [print asset instructions](docs/quest-alignment-assets.md). The repository tracks the base and both head halves. Building the dedicated APK from source, running the depth monitors and running full mesh tests require `PrintedInsertLeftP002.bytes` and `PrintedInsertRightP002.bytes` under `unity/Assets/Resources/`. The standard desktop simulator runs without those local files.
 
 ```bash
 git clone --branch headnew https://github.com/workingczx/AR_final.git
@@ -53,15 +72,17 @@ export ADB="/Applications/Unity/Hub/Editor/6000.6.10f1/PlaybackEngines/AndroidPl
 
 Use the SDK path on your machine. Connect one headset and check that it appears as `device`. Accept the USB debugging prompt in the headset if it says `unauthorized`. Keep this terminal open so both launchers inherit the environment variables.
 
-### 2. Build and install the dedicated app
+### 2. Install the dedicated app
 
-Open [unity/](unity/) in Unity, switch the build target to Android and choose **Endoscope → Build Quest automatic head registration APK**. From the repository root, run
+If you cloned this branch, install the bundled APK with `"$ADB" install -r builds/VirtualEndoscope-Quest-AutoRegistration.apk`. Skip the build step if you already installed the download above.
+
+To rebuild from source, open [unity/](unity/) in Unity, switch the build target to Android and choose **Endoscope → Build Quest automatic head registration APK**. From the repository root, run
 
 ```bash
 "$ADB" install -r unity/Builds/VirtualEndoscope-Quest-AutoRegistration.apk
 ```
 
-Open **Virtual Endoscope Auto Registration** (`org.coursedemo.virtualendoscope.autoreg`) and allow **Spatial Data**. This build is separate from the original simulator and tool-alignment APKs. The new APK is generated locally.
+Open **Virtual Endoscope Auto Registration** (`org.coursedemo.virtualendoscope.autoreg`) and allow **Spatial Data**. This build is separate from the original simulator and tool-alignment APKs.
 
 ### 3. Choose one starting pose
 
